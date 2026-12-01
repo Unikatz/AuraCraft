@@ -2,7 +2,11 @@
 
 ## On preview (not live yet)
 
-Build 2026.12-w1 (Tuesday build, 1 Dec 2026).
+Nothing yet.
+
+## 1 Dec 2026: build 2026.12-w1
+
+Released by the Approver (Tuesday build). Rollback copy: the `stable` branch (the 24 Nov build 2026.11-w4).
 
 - Wood Door, step 1 of 2: the game now knows a Wood Door and an Open Wood Door (new block ids 65 and 66, at the end of the list). Nobody can place them yet, so nothing changes for players; a later release makes the door placeable once the rollback copy knows it. In the game's code it opens and closes as a 2-high pair with one press, like the glass door. The Glass Rock door works exactly as in build 2026.11-w4 (checked against that build). (Approver, 27 Nov, changed; feedback issue 2, owner option b of 14 Nov)
 - Evening note: from 8 pm on the device's clock, once per evening, a short note says "It's getting late. Time to tuck Doggy and Mew into bed soon." It does not stop play, and waits if the stretch break is on screen. Only "shown today" is kept, on the device. (Approver, 27 Nov, under the owner's 20 Nov decision; owner backlog H2)
