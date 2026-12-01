@@ -56,7 +56,8 @@ function worker(htmlP,mode,inP,outP,chkP){
   global.window={devicePixelRatio:1,innerWidth:1200,innerHeight:800,matchMedia:()=>({matches:false}),addEventListener:(t,fn)=>{listeners.win[t]=fn;}};
   global.innerWidth=1200;global.innerHeight=800;
   let saved=inP==='-'?null:fs.readFileSync(inP,'utf8');
-  global.localStorage={getItem:()=>saved,setItem:(k,v)=>{saved=v;}};
+  const other={};// the world save, plus any other device-only key (such as the play-time day record) kept apart
+  global.localStorage={getItem:k=>k==='aura-isles-save-v1'?saved:(k in other?other[k]:null),setItem:(k,v)=>{if(k==='aura-isles-save-v1')saved=v;else other[k]=String(v);}};
   global.THREE=stub('THREE');let rafCb=null;global.requestAnimationFrame=cb=>{rafCb=cb;};
   let T=0;global.performance={now:()=>T};const timers=[];global.setTimeout=(fn,ms)=>{timers.push([T+ms,fn]);return timers.length;};global.clearTimeout=()=>{};
   const runTimers=()=>{for(const t of timers.slice())if(t[0]<=T){timers.splice(timers.indexOf(t),1);t[1]();}};

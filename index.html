@@ -268,7 +268,7 @@ function vnoise(x,y,z,s){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z
 function fbm2(x,z,s){let a=0,amp=.5,f=1,n=0;for(let o=0;o<4;o++){a+=vnoise(x*f,.5,z*f,s+o*17)*amp;n+=amp;amp*=.5;f*=2;}return a/n;}
 
 // ================= blocks
-const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,WOOD:5,LOG:6,LEAVES:7,CONCRETE:8,GLASS:9,GLASS_OPEN:10,WATER:11,GLOW:12,LAMP:13,SHELF:14,CHAIR_R:15,CHAIR_B:16,CHAIR_Y:17,DIA_ORE:18,DIAMOND:19,TNT:20,STRONG_GLASS:21,LAMP_TABLE:22,DIA_CHAIR:23,WARM_WATER:24,CLEAN_WATER:25,BEDROCK:26,TREASURE:27,BASALT:28,LAVA:29,SCORCH:30,CAKE:31,SPONGE:32,CHOCO:33,COOKIE:34,CANDY:35,JELLY:36,MINI_TNT:37,MILK:38,SNOW:39,ICE:40,PINE:41,SANDSTONE:42,CACTUS:43,DARKSTONE:44,DARKGRASS:45,CRYSTAL:46,RUNE:47,NEON_P:48,NEON_C:49,NEON_Y:50,BRICK:51,PATH:52,BED:53,BOUNCE:54,GOLD:55,RAINBOW:56,RAIL:57,ART:58,HAY:59,AWNING:60,LANTERN:61,TABLE:62,PET_HOUSE:63,MYSTERY:64};
+const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,WOOD:5,LOG:6,LEAVES:7,CONCRETE:8,GLASS:9,GLASS_OPEN:10,WATER:11,GLOW:12,LAMP:13,SHELF:14,CHAIR_R:15,CHAIR_B:16,CHAIR_Y:17,DIA_ORE:18,DIAMOND:19,TNT:20,STRONG_GLASS:21,LAMP_TABLE:22,DIA_CHAIR:23,WARM_WATER:24,CLEAN_WATER:25,BEDROCK:26,TREASURE:27,BASALT:28,LAVA:29,SCORCH:30,CAKE:31,SPONGE:32,CHOCO:33,COOKIE:34,CANDY:35,JELLY:36,MINI_TNT:37,MILK:38,SNOW:39,ICE:40,PINE:41,SANDSTONE:42,CACTUS:43,DARKSTONE:44,DARKGRASS:45,CRYSTAL:46,RUNE:47,NEON_P:48,NEON_C:49,NEON_Y:50,BRICK:51,PATH:52,BED:53,BOUNCE:54,GOLD:55,RAINBOW:56,RAIL:57,ART:58,HAY:59,AWNING:60,LANTERN:61,TABLE:62,PET_HOUSE:63,MYSTERY:64,WOOD_DOOR:65,WOOD_DOOR_OPEN:66};
 const DEF=[];
 function def(id,o){DEF[id]=Object.assign({solid:true,opaque:true,fluid:false,trans:false,glow:0,lamp:0,shape:null,free:false,unlock:false,noplace:false,target:true,tip:''},o);}
 def(B.AIR,{name:'Air',solid:false,opaque:false,target:false,t:['dirt']});
@@ -337,6 +337,9 @@ def(B.TABLE,{name:'Wood Table',t:['planks'],opaque:false,shape:'tbl',free:true,t
 def(B.PET_HOUSE,{name:'Pet House',t:['planks'],opaque:false,shape:'pet',free:true,tip:'A wooden pet house that sits on 4 blocks of floor (2 x 2). Your pet can sleep here'});
 // a block from a newer version: shown as a plain placeholder, never placeable, never changed (the save keeps its real id)
 def(B.MYSTERY,{name:'Mystery Block',t:['stone'],noplace:true,tip:'A block from a newer Aura Isles. It is kept safe here'});
+// Wood Door, step 1 of 2: the ids exist so `stable` knows them, but nobody can place them yet (rollback rule). Never remove or reuse these ids.
+def(B.WOOD_DOOR,{name:'Wood Door',t:['door_wood'],noplace:true,tip:'A wooden door. Press E on it to open it'});
+def(B.WOOD_DOOR_OPEN,{name:'Open Wood Door',t:['door_wood_open'],solid:false,opaque:false,trans:true,noplace:true});
 const NB=DEF.length, SOLID=new Uint8Array(NB), OPAQ=new Uint8Array(NB), FLUID=new Uint8Array(NB);
 for(let i=0;i<NB;i++){SOLID[i]=DEF[i].solid?1:0;OPAQ[i]=DEF[i].opaque?1:0;FLUID[i]=DEF[i].fluid?1:0;}
 const LIMITED=new Set([B.DIAMOND,B.TNT,B.MINI_TNT,B.DIA_CHAIR,B.WARM_WATER,B.CLEAN_WATER]);
@@ -428,6 +431,8 @@ paint('hay_top',(P)=>{toy(P,'#ffd86a');});
 paint('awning',(P)=>each((x,y)=>P(x,y,((x>>2)%2)?hex('#ffffff'):hex('#ff6fa8'))));
 paint('lantern_face',(P)=>{toy(P,'#ff9ac8');each((x,y)=>{const eye=y>=5&&y<=6&&(x===5||x===10),mouth=y===10&&x>=5&&x<=10,m2=y===9&&(x===4||x===11);if(eye||mouth||m2)P(x,y,hex('#fff6b0'));});});
 paint('lantern_top',(P)=>{toy(P,'#ff9ac8');dot(P,7,7,hex('#7edb62'));});
+paint('door_wood',(P)=>{toy(P,'#e0a864');for(let y=2;y<14;y++){P(7,y,hex('#c08455'));P(8,y,hex('#c08455'));}dot(P,11,8,hex('#ffe066'));});
+paint('door_wood_open',(P)=>each((x,y)=>{const e=x<2||y<2||x>13||y>13;P(x,y,hex('#e0a864'),e?235:12);}));
 for(const d of DEF){const t=d.t.map(n=>TILE[n]);d.tt=t.length===1?[t[0],t[0],t[0]]:t;}
 // average colour of each block (for particles)
 const BCOL=[];{const data=actx.getImageData(0,0,256,256).data;for(let id=0;id<NB;id++){const t=DEF[id].tt[1];let r=0,g=0,b=0,n=0;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const o=(((t/16|0)*16+y)*256+(t%16)*16+x)*4;r+=data[o];g+=data[o+1];b+=data[o+2];n++;}BCOL[id]=[r/n/255,g/n/255,b/n/255];}}
@@ -1079,6 +1084,11 @@ function doUse(){if(P.dead)return;if(P.sit){standUp();return;}const h=pick(true)
     if(id===B.GLASS){for(const yy of ys)if(get(x,yy,z)===B.GLASS)setBlock(x,yy,z,B.GLASS_OPEN,0,wd.p.has(I(x,yy,z)));snd('pop');toast('Glass door opened');tutEv('door');return;}
     if(ys.some(yy=>x<P.x+.3&&x+1>P.x-.3&&z<P.z+.3&&z+1>P.z-.3&&yy<P.y+P.h&&yy+1>P.y)){toast('Step out of the doorway first');return;}
     for(const yy of ys)if(get(x,yy,z)===B.GLASS_OPEN)setBlock(x,yy,z,B.GLASS,0,true);snd('pop');toast('Glass door closed');return;}
+  if(id===B.WOOD_DOOR||id===B.WOOD_DOOR_OPEN){// Wood Door (not placeable yet): the same one-press, 2-high door as glass
+    const isD=v=>v===B.WOOD_DOOR||v===B.WOOD_DOOR_OPEN,py2=isD(get(x,y-1,z))?y-1:isD(get(x,y+1,z))?y+1:-1,ys=py2<0?[y]:[y,py2];
+    if(id===B.WOOD_DOOR){for(const yy of ys)if(get(x,yy,z)===B.WOOD_DOOR)setBlock(x,yy,z,B.WOOD_DOOR_OPEN,0,wd.p.has(I(x,yy,z)));snd('pop');toast('Wood door opened');return;}
+    if(ys.some(yy=>x<P.x+.3&&x+1>P.x-.3&&z<P.z+.3&&z+1>P.z-.3&&yy<P.y+P.h&&yy+1>P.y)){toast('Step out of the doorway first');return;}
+    for(const yy of ys)if(get(x,yy,z)===B.WOOD_DOOR_OPEN)setBlock(x,yy,z,B.WOOD_DOOR,0,true);snd('pop');toast('Wood door closed');return;}
   if(id===B.TNT||id===B.MINI_TNT){lightFuse(x,y,z,id,id===B.TNT?2.6:1.8);toast('Party Popper! Stand back for confetti!');return;}
   if(id===B.SHELF){openShelf(i);return;}
   if(id===B.TREASURE){openTreasure(x,y,z);return;}
@@ -1472,6 +1482,23 @@ function brkTick(dt){
 function showBreak(){persist();const pet=mobs.find(isPet),nm=pet?pet.name:'Your pet';
   openPanel('Stretch break',body=>{body.innerHTML=`<p class="sub">${nm} wants a stretch! You have played for 30 minutes. Your world is saved and paused.</p><div class="keys"><b>Eyes</b><span>Look at something far away for 20 seconds</span><b>Body</b><span>Stand up and stretch</span><b>Drink</b><span>Have some water</span></div><p class="sub" id="brkMsg" style="margin-top:14px">Back in <b id="brkN">${BRK_SECS}</b> seconds</p><button class="btn gold" id="brkGo" disabled>Keep playing</button>`;body.querySelector('#brkGo').onclick=closePanel;});
   BRK.on=true;BRK.ready=false;BRK.left=BRK_SECS;$('pclose').hidden=true;snd('pop');}
+// H2 evening note and H3 daily play total. Kept only on this device under its own key, never in the world save, never sent.
+// Only today's record is kept: when the date changes it is replaced, so no history of past days builds up.
+const DAY_KEY='aura-isles-day',EVE_HOUR=20,WRAP_SECS=3600,PLAY={now:()=>new Date(),rec:null,dirty:0};
+function dayStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dayRec(){const today=dayStr(PLAY.now());
+  if(!PLAY.rec){let o=null;try{o=JSON.parse(localStorage.getItem(DAY_KEY));}catch(e){}
+    PLAY.rec=o&&typeof o.d==='string'&&typeof o.m==='number'&&isFinite(o.m)?{d:o.d,m:Math.max(0,o.m),eve:o.eve===true,wrap:o.wrap===true}:{d:today,m:0,eve:false,wrap:false};}
+  if(PLAY.rec.d!==today)PLAY.rec={d:today,m:0,eve:false,wrap:false};
+  return PLAY.rec;}
+function saveDay(){PLAY.dirty=0;if(!PLAY.rec)return;const r=PLAY.rec;try{localStorage.setItem(DAY_KEY,JSON.stringify({d:r.d,m:Math.round(r.m),eve:r.eve,wrap:r.wrap}));}catch(e){}}
+// counts only while the world runs (the stretch break's rule); waits while the break or any panel is on screen
+function playTick(dt){if(BRK.on||!running||paused||P.dead||sleepT>0)return;
+  const r=dayRec();r.m+=dt;PLAY.dirty+=dt;
+  if(!r.eve&&PLAY.now().getHours()>=EVE_HOUR){r.eve=true;saveDay();toast("It's getting late. Time to tuck Doggy and Mew into bed soon.");}
+  if(!r.wrap&&r.m>=WRAP_SECS){r.wrap=true;saveDay();showWrap();return;}
+  if(PLAY.dirty>=30)saveDay();}
+function showWrap(){openPanel('Great building today!',body=>{body.innerHTML=`<p class="sub">Time for a real-world adventure.</p><button class="btn gold" id="wrapGo">Keep playing</button>`;body.querySelector('#wrapGo').onclick=closePanel;});}
 function closePanel(){if(panelEl.hidden)return;if(BRK.on){if(BRK.left>0)return;BRK.on=false;BRK.play=BRK.wait=0;$('pclose').hidden=false;}panelEl.hidden=true;paused=false;renderHotbar();updateHint();}
 $('pclose').onclick=closePanel;panelEl.addEventListener('pointerdown',e=>{if(e.target===panelEl)closePanel();});
 function openBag(){openPanel('Blocks',body=>{body.innerHTML=`<p class="sub">Tap a block to put it in hotbar slot ${S.slot+1}.</p><div class="items"></div>`;const box=body.querySelector('.items');
@@ -1518,13 +1545,13 @@ function openShop(){openPanel('Shop',body=>{const draw=()=>{const d=S.inv[B.DIAM
 function openWorlds(){openPanel('Isles',body=>{body.innerHTML='<p class="sub">Fly to another set of isles. Your builds on each are saved.</p>';
   for(const k in WORLDS){const w=WORLDS[k];const row=document.createElement('div');row.className='row';row.innerHTML=`<div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(${w.strata.join(',')})"></div><div class="grow">${w.name}${k===curType?' (you are here)':''}<small>${w.blurb}</small></div>`;
     const b=document.createElement('button');b.className='btn gold';b.textContent=k===curType?'Here':'Go';b.disabled=k===curType;b.onclick=()=>{closePanel();toast(`Going to ${w.name}…`);setTimeout(()=>{loadWorld(k);persist();pop(w.name.toUpperCase(),'Welcome!');tutEv('world');},40);};row.appendChild(b);body.appendChild(row);}});}
-const VERSION='2026.11-w4',FB_URL='https://refinery-five.vercel.app/api/feedback';
+const VERSION='2026.12-w1',FB_URL='https://refinery-five.vercel.app/api/feedback';
 const FB={praise:{label:'I love it',q:'What do you love?',r:['Building','My pet','The isles','The animals and Isle Folk','Everything!']},
   confusing:{label:'Something is hard',q:'What is hard?',r:['Turning and looking','Placing or breaking blocks','Doors or furniture','I got lost','I don\'t know what to do next','The guide is too long']},
   bug:{label:'Bug',q:'What went wrong?',r:['I got stuck','A block won\'t place','My pet got in the way','Something looks wrong','The game froze or went slow','My world didn\'t save']}};
 let fbSent=0;
 // Sends only the pick, the game version and the isle. No name, no typed text.
-function sendFeedback(kind,reason){fbSent++;const body=JSON.stringify({product:'aura-isles',kind,title:`${FB[kind].label}: ${reason}`,details:`Sent from the game's Tell us button. Version ${VERSION}. Isle: ${WORLDS[curType]?WORLDS[curType].name:'none'}.`,device:isTouch?'Touch screen':'Computer',name:''});
+function sendFeedback(kind,reason){fbSent++;const body=JSON.stringify({product:'aura-isles',kind,title:`${FB[kind].label}: ${reason}`,details:`Sent from the game's Tell us button. Version ${VERSION}. Isle: ${WORLDS[curType]?WORLDS[curType].name:'none'}.`,name:''});
   try{fetch(FB_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body}).catch(()=>{});}catch(e){}}
 function openTell(){openPanel('Tell us',body=>{const big='display:block;width:100%;margin:8px 0;padding:14px;font-size:16px;text-align:left';
   const first=()=>{body.innerHTML=`<p class="sub">How is the game? Pick one. We only get your pick, the game version and the isle you are on. No name.</p>`+Object.keys(FB).map(k=>`<button class="btn" data-k="${k}" style="${big}">${FB[k].label}</button>`).join('')+`<p class="sub" style="margin-top:12px">Aura Isles ${VERSION}</p>`;
@@ -1617,7 +1644,7 @@ function start(k){snd('');pick$.hidden=true;$('loading').hidden=false;setTimeout
 // ================= resize & loop
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const d=Math.min(window.devicePixelRatio||1,1.5);fx.width=w*d|0;fx.height=h*d|0;fx._dpr=d;fxDirty=true;}
 window.addEventListener('resize',resize);resize();
-document.addEventListener('visibilitychange',()=>{const now=performance.now();if(document.hidden){BRK.hid=now;if(running)persist();return;}
+document.addEventListener('visibilitychange',()=>{const now=performance.now();if(document.hidden){BRK.hid=now;if(running)persist();saveDay();return;}
   if(BRK.hid&&now-BRK.hid>=BRK_AWAY){BRK.play=BRK.wait=0;BRK.left=0;}BRK.hid=0;});// 5 minutes away counts as a break
 let lastT=performance.now(),bob=0,qLiveT=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
@@ -1626,7 +1653,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   placeCamera(dt);
   if(shake>0){shake-=dt;camera.position.x+=(Math.random()-.5)*shake*.5;camera.position.y+=(Math.random()-.5)*shake*.5;}
   camera.rotation.set(P.pitch,P.yaw,0);camera.fov=lerp(camera.fov,runFx?82:72,Math.min(1,dt*8));camera.updateProjectionMatrix();
-  updateSky(dt);updateMap(dt);tutTick(dt);brkTick(dt);qLiveT-=dt;if(qLiveT<=0){qLiveT=.2;updateQuestLive();}updateGhostFx(now,dt);
+  updateSky(dt);updateMap(dt);tutTick(dt);brkTick(dt);playTick(dt);qLiveT-=dt;if(qLiveT<=0){qLiveT=.2;updateQuestLive();}updateGhostFx(now,dt);
   {const dv=dirVec();U.uCam.value.set(camera.position.x,camera.position.y,camera.position.z);U.uDir.value.set(dv.x,dv.y,dv.z);U.uTorch.value=lerp(U.uTorch.value,torchOn&&running?1:0,Math.min(1,dt*12));torchLight.intensity=U.uTorch.value*1.8;torchModel.visible=torchOn&&running&&!thirdP;}
   if(running&&!paused){const h=pick();if(h&&(h.blk||h.ghost)){const b=h.blk||h.ghost;outline.visible=true;outline.position.set(b.x+.5,b.y+.5,b.z+.5);}else outline.visible=false;}
   renderer.render(scene,camera);drawFx(dt);}

@@ -61,4 +61,4 @@ ok(Math.abs(b/a-.6)<.02&&Math.abs(c/a-1.5)<.02,'look speed slow/normal/fast = '+
 // feedback: no free text, no name
 t.sendFeedback('confusing','Turning and looking');const pl=JSON.parse(sent[0][1].body);
 ok(sent.length===1&&sent[0][1].mode==='no-cors'&&pl.product==='aura-isles'&&pl.kind==='confusing'&&pl.name===''&&pl.title==='Something is hard: Turning and looking'&&pl.details.includes(t.VERSION),'feedback payload: '+JSON.stringify(pl));
-ok(Object.keys(pl).sort().join()==='details,device,kind,name,product,title','feedback sends only fixed fields');
+ok(Object.keys(pl).sort().join()==='details,kind,name,product,title','feedback sends only fixed fields (no device, approved 27 Nov)');

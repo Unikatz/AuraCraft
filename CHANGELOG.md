@@ -2,7 +2,13 @@
 
 ## On preview (not live yet)
 
-Nothing yet.
+Build 2026.12-w1 (Tuesday build, 1 Dec 2026).
+
+- Wood Door, step 1 of 2: the game now knows a Wood Door and an Open Wood Door (new block ids 65 and 66, at the end of the list). Nobody can place them yet, so nothing changes for players; a later release makes the door placeable once the rollback copy knows it. In the game's code it opens and closes as a 2-high pair with one press, like the glass door. The Glass Rock door works exactly as in build 2026.11-w4 (checked against that build). (Approver, 27 Nov, changed; feedback issue 2, owner option b of 14 Nov)
+- Evening note: from 8 pm on the device's clock, once per evening, a short note says "It's getting late. Time to tuck Doggy and Mew into bed soon." It does not stop play, and waits if the stretch break is on screen. Only "shown today" is kept, on the device. (Approver, 27 Nov, under the owner's 20 Nov decision; owner backlog H2)
+- Daily play total: the game counts today's play time on the device only (paused time does not count). At 60 minutes, once a day, it says "Great building today! Time for a real-world adventure." with Keep playing ready at once. It never shows on top of the stretch break. Only today's count is kept, under its own device key `aura-isles-day` (not in the world save, never sent); a new day replaces it, so no history builds up. (Approver, 27 Nov, on condition of today-only; owner backlog H3)
+- "Tell us" no longer sends the device type (Touch screen or Computer). It now sends only the pick, the preset reason, the game version and the isle. (Approver, 27 Nov, part a of the device item; part b is with the owner as E3)
+- Tests: new `tests/dec-w1.js` (34 checks for the items above, including the glass door compared case by case with build 2026.11-w4). `tests/guide.js` now expects no `device` field. The storage stand-in in `tests/rollback.js` keeps other device keys apart from the world save, so the round trip stays honest after 8 pm. `tests/pet-door.js` unchanged.
 
 ## 24 Nov 2026: build 2026.11-w4
 
