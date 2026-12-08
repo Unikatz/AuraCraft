@@ -2,7 +2,10 @@
 
 ## On preview (not live yet)
 
-Nothing yet.
+Build 2026.12-w2.
+
+- On touch screens, tips and messages now say "Tap Use" instead of "Press E" (there is no E key on a phone; the button is called Use). This covers the block tips under the hotbar (Glass Rock, chairs, Toy Shelf, Party Popper, Mini Popper, Dream Pod, Wood Door), the Blocks bag, and the messages after Use, such as "Move or tap Use to stand up". The words are swapped only when shown, so block ids, block definitions and saves are unchanged, and computer players see exactly the same text as before. (Approver, 4 Dec; dev review, related to feedback issue 2)
+- Tests: new `tests/dec-w2.js` (21 checks, runs the game once as a touch screen and once as a computer). `tests/dec-w1.js` now checks the version in the "Tell us" message against the game's own version label instead of the fixed text 2026.12-w1 (same strictness). `tests/hook.js` also exposes `toast`, `selectSlot` and `keyTxt` to the tests.
 
 ## 1 Dec 2026: build 2026.12-w1
 

@@ -1466,8 +1466,10 @@ const hotbarEl=$('hotbar');
 function renderHotbar(){hotbarEl.innerHTML='';S.hotbar.forEach((id,k)=>{const b=document.createElement('button');b.style.transform=`translateY(${Math.round(Math.pow(Math.abs(k-4),2)*-0.9+14)}px)`;b.className='slot'+(k===S.slot?' sel':'')+(have(id)?'':' empty');b.title=DEF[id].name;
   b.innerHTML=`<img src="${icon(id)}" alt="${DEF[id].name}"><span class="num">${k+1}</span>${LIMITED.has(id)?`<span class="cnt">${S.inv[id]||0}</span>`:''}`;
   b.onclick=()=>selectSlot(k);hotbarEl.appendChild(b);});}
-let nameT=0;function selectSlot(k){S.slot=(k+9)%9;renderHotbar();const d=DEF[held()];$('itemName').innerHTML=`${d.name}${d.tip?`<small>${d.tip}</small>`:''}`;$('itemName').classList.add('on');clearTimeout(nameT);nameT=setTimeout(()=>$('itemName').classList.remove('on'),2200);}
-let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600);}
+// touch screens have a Use button, not an E key: swap the words when the text is shown (approved 4 Dec)
+function keyTxt(t){return isTouch&&t?String(t).replace(/\bPress E\b/g,'Tap Use').replace(/\bpress E\b/g,'tap Use'):t;}
+let nameT=0;function selectSlot(k){S.slot=(k+9)%9;renderHotbar();const d=DEF[held()];$('itemName').innerHTML=`${d.name}${d.tip?`<small>${keyTxt(d.tip)}</small>`:''}`;$('itemName').classList.add('on');clearTimeout(nameT);nameT=setTimeout(()=>$('itemName').classList.remove('on'),2200);}
+let toastT=0;function toast(t){const e=$('toast');e.textContent=keyTxt(t);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600);}
 function pop(big,small){const e=$('pop');e.querySelector('b').textContent=big;const s=e.querySelector('span');s.textContent=small||'';s.hidden=!small;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');}
 
 // ================= panels
@@ -1502,7 +1504,7 @@ function showWrap(){openPanel('Great building today!',body=>{body.innerHTML=`<p 
 function closePanel(){if(panelEl.hidden)return;if(BRK.on){if(BRK.left>0)return;BRK.on=false;BRK.play=BRK.wait=0;$('pclose').hidden=false;}panelEl.hidden=true;paused=false;renderHotbar();updateHint();}
 $('pclose').onclick=closePanel;panelEl.addEventListener('pointerdown',e=>{if(e.target===panelEl)closePanel();});
 function openBag(){openPanel('Blocks',body=>{body.innerHTML=`<p class="sub">Tap a block to put it in hotbar slot ${S.slot+1}.</p><div class="items"></div>`;const box=body.querySelector('.items');
-  for(const id of BAG_ORDER){if(!have(id)&&!LIMITED.has(id))continue;const b=document.createElement('button');b.className='item';b.title=DEF[id].tip||DEF[id].name;
+  for(const id of BAG_ORDER){if(!have(id)&&!LIMITED.has(id))continue;const b=document.createElement('button');b.className='item';b.title=keyTxt(DEF[id].tip)||DEF[id].name;
     b.innerHTML=`<img src="${icon(id)}" alt="">${DEF[id].name}${LIMITED.has(id)?`<span class="cnt">${S.inv[id]||0}</span>`:''}`;
     b.onclick=()=>{S.hotbar[S.slot]=id;closePanel();selectSlot(S.slot);tutEv('bag');};box.appendChild(b);}});}
 const RECIPES=[{a:B.CONCRETE,b:B.GLASS,out:[B.STRONG_GLASS],n:1},{a:B.WOOD,b:B.LAMP,out:[B.LAMP_TABLE],n:1},{a:B.DIAMOND,b:B.CHAIR_R,out:[B.DIA_CHAIR],n:1},{a:B.MINI_TNT,b:B.WATER,out:[B.WARM_WATER,B.CLEAN_WATER],n:4}];
@@ -1545,7 +1547,7 @@ function openShop(){openPanel('Shop',body=>{const draw=()=>{const d=S.inv[B.DIAM
 function openWorlds(){openPanel('Isles',body=>{body.innerHTML='<p class="sub">Fly to another set of isles. Your builds on each are saved.</p>';
   for(const k in WORLDS){const w=WORLDS[k];const row=document.createElement('div');row.className='row';row.innerHTML=`<div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(${w.strata.join(',')})"></div><div class="grow">${w.name}${k===curType?' (you are here)':''}<small>${w.blurb}</small></div>`;
     const b=document.createElement('button');b.className='btn gold';b.textContent=k===curType?'Here':'Go';b.disabled=k===curType;b.onclick=()=>{closePanel();toast(`Going to ${w.name}…`);setTimeout(()=>{loadWorld(k);persist();pop(w.name.toUpperCase(),'Welcome!');tutEv('world');},40);};row.appendChild(b);body.appendChild(row);}});}
-const VERSION='2026.12-w1',FB_URL='https://refinery-five.vercel.app/api/feedback';
+const VERSION='2026.12-w2',FB_URL='https://refinery-five.vercel.app/api/feedback';
 const FB={praise:{label:'I love it',q:'What do you love?',r:['Building','My pet','The isles','The animals and Isle Folk','Everything!']},
   confusing:{label:'Something is hard',q:'What is hard?',r:['Turning and looking','Placing or breaking blocks','Doors or furniture','I got lost','I don\'t know what to do next','The guide is too long']},
   bug:{label:'Bug',q:'What went wrong?',r:['I got stuck','A block won\'t place','My pet got in the way','Something looks wrong','The game froze or went slow','My world didn\'t save']}};

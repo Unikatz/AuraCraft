@@ -71,7 +71,7 @@ const sent=[];globalThis.fetch=(u,o)=>{sent.push(o&&o.body);return Promise.resol
 t.sendFeedback('bug','A block won\'t place');const msg=JSON.parse(sent[0]);
 ok(Object.keys(msg).sort().join()==='details,kind,name,product,title','"Tell us" message has only product, kind, title, details and an empty name: '+Object.keys(msg).join(','));
 ok(!('device' in msg)&&msg.name===''&&msg.product==='aura-isles'&&msg.kind==='bug'&&msg.title==='Bug: A block won\'t place','no device field, no name; the title is the pick and the preset reason');
-ok(/^Sent from the game's Tell us button\. Version 2026\.12-w1\. Isle: [^.]+\.$/.test(msg.details),'details hold only the game version and the isle: "'+msg.details+'"');
+ok(/^\d{4}\.\d{2}-w\d$/.test(t.VERSION)&&new RegExp(`^Sent from the game's Tell us button\\. Version ${t.VERSION.replace(/\./g,'\\.')}\\. Isle: [^.]+\\.$`).test(msg.details),'details hold only the game version and the isle: "'+msg.details+'"');
 ok(!/Touch screen|Computer/.test(sent[0]),'nothing about the device anywhere in the message');
 
 // 4) H2 evening note and H3 daily play total (device-only key, today only)

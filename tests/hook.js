@@ -2,3 +2,4 @@ window.__t={P,vox,I,get,setBlock,doPlace,doBreak,doUse,loadWorld,mobs,S,wd,topH,
 Object.assign(window.__t,{startTips,openTips,openTell,sendFeedback,CORE_N,TUT,EVK_OLD,VERSION});
 Object.assign(window.__t,{BRK,closePanel,addMob,isPet,MYSTERY:B.MYSTERY});Object.defineProperty(window.__t,'paused',{get:()=>paused});
 Object.assign(window.__t,{PLAY,DAY_KEY,showWrap,BAG_ORDER,DEF,persist});
+Object.assign(window.__t,{toast,selectSlot,keyTxt});
