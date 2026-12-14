@@ -2,7 +2,11 @@
 
 ## On preview (not live yet)
 
-Build 2026.12-w3 (built early on 14 Dec, on the owner's request).
+Nothing yet.
+
+## 14 Dec 2026: build 2026.12-w3
+
+Released by the Approver (early build on the owner's request). Rollback copy: the `stable` branch (the 8 Dec build 2026.12-w2).
 
 - Wood Door, step 2 of 2: the Wood Door is now in the Blocks bag, next to Glass Rock, and you can place it. Put 2 on top of each other and one Use (E on a computer, Use on a phone) opens or closes both, just like the glass door. The Open Wood Door still cannot be placed; you get it by opening a door. No new block ids, saves unchanged, and the rollback copy (`stable`, build 2026.12-w1) already knows both Wood Door blocks. (Approver, 11 Dec; built early on the owner's request, 14 Dec; feedback issue 2, owner option b of 14 Nov)
 - Tests: new `tests/dec-w3.js` (7 checks: in the bag, placing 2 stacked Wood Doors, one Use opens and closes both, a third block does not move, the Glass Rock door unchanged, no new ids). In `tests/dec-w1.js` the two step 1 checks ("cannot be placed yet", "not in the block bag") now say the Wood Door can be placed and is in the bag, and the Open Wood Door is neither. `tests/rollback.js` now also puts an Open Glass Door and an Open Wood Door in the round-trip save (both load in `stable` and back).
