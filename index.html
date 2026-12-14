@@ -338,12 +338,12 @@ def(B.PET_HOUSE,{name:'Pet House',t:['planks'],opaque:false,shape:'pet',free:tru
 // a block from a newer version: shown as a plain placeholder, never placeable, never changed (the save keeps its real id)
 def(B.MYSTERY,{name:'Mystery Block',t:['stone'],noplace:true,tip:'A block from a newer Aura Isles. It is kept safe here'});
 // Wood Door, step 1 of 2: the ids exist so `stable` knows them, but nobody can place them yet (rollback rule). Never remove or reuse these ids.
-def(B.WOOD_DOOR,{name:'Wood Door',t:['door_wood'],noplace:true,tip:'A wooden door. Press E on it to open it'});
+def(B.WOOD_DOOR,{name:'Wood Door',t:['door_wood'],free:true,tip:'A wooden door. Press E on it to open it'});
 def(B.WOOD_DOOR_OPEN,{name:'Open Wood Door',t:['door_wood_open'],solid:false,opaque:false,trans:true,noplace:true});
 const NB=DEF.length, SOLID=new Uint8Array(NB), OPAQ=new Uint8Array(NB), FLUID=new Uint8Array(NB);
 for(let i=0;i<NB;i++){SOLID[i]=DEF[i].solid?1:0;OPAQ[i]=DEF[i].opaque?1:0;FLUID[i]=DEF[i].fluid?1:0;}
 const LIMITED=new Set([B.DIAMOND,B.TNT,B.MINI_TNT,B.DIA_CHAIR,B.WARM_WATER,B.CLEAN_WATER]);
-const BAG_ORDER=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.WOOD,B.LOG,B.LEAVES,B.CONCRETE,B.BRICK,B.PATH,B.GLASS,B.STRONG_GLASS,B.WATER,B.WARM_WATER,B.CLEAN_WATER,B.GLOW,B.LAMP,B.LAMP_TABLE,B.BED,B.TABLE,B.PET_HOUSE,B.SHELF,B.CHAIR_R,B.CHAIR_B,B.CHAIR_Y,B.DIA_CHAIR,B.DIAMOND,B.TNT,B.MINI_TNT,B.BOUNCE,B.GOLD,B.RAINBOW,B.NEON_P,B.NEON_C,B.NEON_Y,B.ART,B.CRYSTAL,B.RUNE,B.LANTERN,B.SNOW,B.ICE,B.PINE,B.SANDSTONE,B.CACTUS,B.HAY,B.AWNING,B.RAIL,B.DARKSTONE,B.DARKGRASS,B.BASALT,B.SCORCH,B.CAKE,B.SPONGE,B.CHOCO,B.COOKIE,B.CANDY,B.JELLY];
+const BAG_ORDER=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.WOOD,B.LOG,B.LEAVES,B.CONCRETE,B.BRICK,B.PATH,B.GLASS,B.WOOD_DOOR,B.STRONG_GLASS,B.WATER,B.WARM_WATER,B.CLEAN_WATER,B.GLOW,B.LAMP,B.LAMP_TABLE,B.BED,B.TABLE,B.PET_HOUSE,B.SHELF,B.CHAIR_R,B.CHAIR_B,B.CHAIR_Y,B.DIA_CHAIR,B.DIAMOND,B.TNT,B.MINI_TNT,B.BOUNCE,B.GOLD,B.RAINBOW,B.NEON_P,B.NEON_C,B.NEON_Y,B.ART,B.CRYSTAL,B.RUNE,B.LANTERN,B.SNOW,B.ICE,B.PINE,B.SANDSTONE,B.CACTUS,B.HAY,B.AWNING,B.RAIL,B.DARKSTONE,B.DARKGRASS,B.BASALT,B.SCORCH,B.CAKE,B.SPONGE,B.CHOCO,B.COOKIE,B.CANDY,B.JELLY];
 
 // ================= texture atlas (toy-like tiles)
 const TILE={}; let tileCount=0;
@@ -1547,7 +1547,7 @@ function openShop(){openPanel('Shop',body=>{const draw=()=>{const d=S.inv[B.DIAM
 function openWorlds(){openPanel('Isles',body=>{body.innerHTML='<p class="sub">Fly to another set of isles. Your builds on each are saved.</p>';
   for(const k in WORLDS){const w=WORLDS[k];const row=document.createElement('div');row.className='row';row.innerHTML=`<div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(${w.strata.join(',')})"></div><div class="grow">${w.name}${k===curType?' (you are here)':''}<small>${w.blurb}</small></div>`;
     const b=document.createElement('button');b.className='btn gold';b.textContent=k===curType?'Here':'Go';b.disabled=k===curType;b.onclick=()=>{closePanel();toast(`Going to ${w.name}…`);setTimeout(()=>{loadWorld(k);persist();pop(w.name.toUpperCase(),'Welcome!');tutEv('world');},40);};row.appendChild(b);body.appendChild(row);}});}
-const VERSION='2026.12-w2',FB_URL='https://refinery-five.vercel.app/api/feedback';
+const VERSION='2026.12-w3',FB_URL='https://refinery-five.vercel.app/api/feedback';
 const FB={praise:{label:'I love it',q:'What do you love?',r:['Building','My pet','The isles','The animals and Isle Folk','Everything!']},
   confusing:{label:'Something is hard',q:'What is hard?',r:['Turning and looking','Placing or breaking blocks','Doors or furniture','I got lost','I don\'t know what to do next','The guide is too long']},
   bug:{label:'Bug',q:'What went wrong?',r:['I got stuck','A block won\'t place','My pet got in the way','Something looks wrong','The game froze or went slow','My world didn\'t save']}};

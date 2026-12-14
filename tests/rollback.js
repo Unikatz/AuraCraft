@@ -83,15 +83,17 @@ function worker(htmlP,mode,inP,outP,chkP){
   if(mode==='make'){
     const x0=Math.floor(t.P.x)+3,z0=Math.floor(t.P.z)+3,blocks=[];let n=0;
     t.DEF.forEach((d,id)=>{if(!id||!d||d.noplace||d.fluid||d.shape==='pet')return;const x=x0+(n%12)*2,z=z0+Math.floor(n/12)*2;n++;let y=60;while(y>1&&!t.get(x,y-1,z))y--;t.setBlock(x,y,z,id,0,true);blocks.push([x,y,z,id,d.name]);});
+    // open doors cannot be placed, but players make them by opening a door, so saves hold them too (Approver, 11 Dec: an open Wood Door must load in stable and back)
+    for(const k of ['GLASS_OPEN','WOOD_DOOR_OPEN']){const id=t.B[k];if(id===undefined||!t.DEF[id])continue;const x=x0+(n%12)*2,z=z0+Math.floor(n/12)*2;n++;let y=60;while(y>1&&!t.get(x,y-1,z))y--;t.setBlock(x,y,z,id,0,true);blocks.push([x,y,z,id,t.DEF[id].name]);}
     t.S.coins=(t.S.coins||0)+123;t.S.look=1.5;t.persist();frames(30);t.persist();
     fs.writeFileSync(chkP,JSON.stringify({blocks,coins:t.S.coins,look:t.S.look}));
-    console.log('PASS placed',blocks.length,'blocks');
+    console.log('PASS placed',blocks.length,'blocks, incl. open doors: '+blocks.filter(b=>/^Open /.test(b[4])).map(b=>b[4]+' (id '+b[3]+')').join(', '));
   }else{
     const c=JSON.parse(fs.readFileSync(chkP,'utf8'));let lost=c.blocks.filter(([x,y,z,id])=>t.get(x,y,z)!==id);
     if(lost.length)fail(lost.length+' blocks lost or changed, e.g. '+lost.slice(0,3).map(b=>b[4]).join(', '));
     if(t.S.coins!==c.coins)fail('coins changed from '+c.coins+' to '+t.S.coins);
     if(t.S.look!==c.look)fail('a saved setting was dropped (look speed '+c.look+' became '+t.S.look+')');
-    frames(300);t.persist();console.log('PASS',c.blocks.length,'blocks, coins and settings kept');
+    frames(300);t.persist();console.log('PASS',c.blocks.length,'blocks, coins and settings kept (incl. '+c.blocks.filter(b=>/^Open /.test(b[4])).map(b=>b[4]).join(', ')+')');
   }
   fs.writeFileSync(outP,saved||'');
 }

@@ -50,8 +50,9 @@ if(GLASS_MODE){console.log(JSON.stringify(doorRun(B.GLASS,B.GLASS_OPEN)));proces
 // Checks for build 2026.12-w1: Wood Door step 1 (feedback issue 2), H2 evening note, H3 daily play total, "Tell us" sends no device.
 // 1) Wood Door: two new ids at the end of the list, not placeable, toggle like the glass door
 ok(B.WOOD_DOOR===65&&B.WOOD_DOOR_OPEN===66&&Math.max(...Object.values(B))===66,'Wood Door ids 65 and 66 are the last two ids');
-ok(t.DEF[B.WOOD_DOOR].noplace===true&&t.DEF[B.WOOD_DOOR_OPEN].noplace===true,'Wood Door and Open Wood Door cannot be placed yet');
-ok(!t.BAG_ORDER.includes(B.WOOD_DOOR)&&!t.BAG_ORDER.includes(B.WOOD_DOOR_OPEN),'Wood Door is not in the block bag');
+// step 2 (Approver, 11 Dec; built early on the owner's request, 14 Dec): the Wood Door can now be placed; the Open Wood Door still cannot
+ok(!t.DEF[B.WOOD_DOOR].noplace&&t.DEF[B.WOOD_DOOR].free===true&&t.DEF[B.WOOD_DOOR_OPEN].noplace===true,'Wood Door can be placed, Open Wood Door cannot');
+ok(t.BAG_ORDER.includes(B.WOOD_DOOR)&&!t.BAG_ORDER.includes(B.WOOD_DOOR_OPEN),'Wood Door is in the block bag, Open Wood Door is not');
 const wood=doorRun(B.WOOD_DOOR,B.WOOD_DOOR_OPEN),glass=doorRun(B.GLASS,B.GLASS_OPEN);
 const want=['OO-','CC-','OO-','CC-','CC-','OO-','OO-','OO-','OOC','OOC','COO','O--'];
 const st=r=>r.map(s=>s.slice(0,3));
