@@ -2,7 +2,13 @@
 
 ## On preview (not live yet)
 
-Nothing yet.
+Build 2026.12.15 (Tuesday build).
+
+- Phones held sideways: every menu button (Shop, Craft, Isles, Torch, Guide, Go home, Help and the rest) can be tapped again. The menu, hearts, coins and clock sit at the top left, the aura bar next to them, and a smaller map above the block bar. On the smallest phones (iPhone SE size) the joystick still lies over the map, as before. Upright phones, tablets and computers keep today's layout. (Owner, 14 Dec; owner-passed tester note)
+- Phones: a compact Quick guide card that no longer covers the joystick, touch buttons, menu, map or block bar. Text is the same size as before. When the step text does not fit, the card shows only the title with a small arrow; tap it to read the full step, and tap anywhere to close it (that tap does nothing in the game). Hide and Skip guide are now at least 44 x 44 px. While it shows, the card lies over part of the aura bar. The house picture stays in Help. (Approver, 11 Dec, changed; dev review)
+- Help on touch screens now says "Tap Use" instead of "Press E" in the Isle Folk and door lines, and "tap Use on them to pet them" instead of "click to pet them". Computer text is unchanged. (Approver, 11 Dec, changed; dev review)
+- The version label is now the build date. (Owner, 14 Dec)
+- Tests: new `tests/dec-15.js` (13 checks, touch and computer, including that Use really pets a creature). New `tests/phone-layout.js` (30 checks in a real browser at 5 phone sizes; run by hand, needs Playwright, not part of `run.sh`).
 
 ## 14 Dec 2026: build 2026.12-w3
 

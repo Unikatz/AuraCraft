@@ -163,6 +163,33 @@ button:focus-visible{outline:3px solid var(--aura);outline-offset:2px}
   #menu button{padding:5px 8px;font-size:12px}#menu kbd{display:none}
   #tbtns{grid-template-columns:repeat(3,52px)}
 }
+/* phones held sideways: menu and chips at the top left, map above the hotbar, nothing under the hotbar or the touch buttons */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+  #topbar{display:grid;grid-template-columns:minmax(0,334px) minmax(0,1fr);gap:4px 8px;margin:-4px 202px 0 0}
+  .leftcol{display:contents}
+  #menu{grid-area:1/1;gap:4px;justify-content:flex-start;align-content:flex-start}
+  #menu button{padding:5px 7px;font-size:12px}#menu kbd{display:none}
+  #ver{width:64px!important;line-height:1.2}
+  .left{grid-area:2/1;gap:6px;flex-wrap:nowrap}.chip{padding:2px 9px;font-size:13px;white-space:nowrap}#hearts{font-size:15px}
+  #aura{grid-area:1/2/3/3;align-self:start;min-width:0}
+  #mapBox{position:absolute;left:calc(max(16px,env(safe-area-inset-left,0px)) + 144px);bottom:calc(env(safe-area-inset-bottom,0px) + 91px);width:92px;gap:3px;padding:5px}#map{width:80px;height:80px}#whereA,#whereB{font-size:11px;line-height:1.15}
+  #safe{top:calc(env(safe-area-inset-top,0px) + 114px)}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px) and (max-width:700px){
+  #mapBox{left:max(16px,env(safe-area-inset-left,0px))}#aura{position:absolute;left:calc(max(16px,env(safe-area-inset-left,0px)) + 144px);width:190px;box-sizing:border-box;bottom:calc(env(safe-area-inset-bottom,0px) + 91px)}
+}
+/* phones: compact guide card, placed by fitQuest(). ct = title only, cx = opened by a tap */
+#quest.cq{display:grid;grid-template-columns:auto 1fr auto;gap:1px 4px;padding:1px 6px;top:auto;bottom:auto;right:auto}
+.cq #qHead,.cq #qFoot{display:contents}
+.cq #qStep,.cq #qTitle,.cq #qText,.cq #qLive{grid-column:1/-1}
+.cq #qKeys,.cq #qPic,.cq #qBarW,.cq #qLive,.cq.ct #qStep,.cq.ct #qText{display:none}
+.cq #qTitle{order:1}.cq #qText{order:2}.cq #qLive{order:3}.cq #qHide{order:4}.cq #qSkip{order:6;grid-column:3;padding-inline:5px!important}
+#quest.cq button{min-width:44px;min-height:44px}
+#quest.ct::after{content:"\25BE";order:5;grid-column:2;place-self:center;color:var(--cyan)}
+#quest.cx{inset:0;margin:auto;width:min(340px,calc(100vw - 32px));height:fit-content;max-height:calc(100vh - 16px);overflow:auto;padding:12px 14px;gap:7px}
+.cx #qLive:not([hidden]){display:block}.cx button{display:none}
+#qCatch{position:fixed;inset:0;pointer-events:auto;z-index:6}
+#hud.qx{z-index:6}
 @media (prefers-reduced-motion:reduce){#pop.show{animation:none;opacity:1;transition:opacity .4s}.wcard:hover{transform:none}}
 </style>
 </head>
@@ -211,6 +238,7 @@ button:focus-visible{outline:3px solid var(--aura);outline-offset:2px}
     <div id="qBarW"><i id="qBar"></i></div>
     <div id="qFoot"><button id="qSkip" class="btn" style="font-size:12px;padding:5px 10px">Skip guide</button></div>
   </div>
+  <div id="qCatch" hidden></div>
   <div id="hint" hidden>Click the world to look around</div>
   <div id="bottom">
     <div id="toast" role="status"></div>
@@ -1440,7 +1468,7 @@ function tutTick(dt){if(!tut||!running||paused)return;const st=tut.step;
   tgtBeam.visible=!!tg&&!build&&EVK[st]!=='house'&&EVK[st]!=='sit'&&EVK[st]!=='sleep';if(tg)tgtBeam.position.set(tg.x,tg.y+30,tg.z);}
 const ARROW8=['↑','↗','→','↘','↓','↙','←','↖'];
 function arrowTo(tx,tz){const dx=tx-P.x,dz=tz-P.z,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),fwd=dx*fx+dz*fz,rt=dx*Math.cos(P.yaw)-dz*Math.sin(P.yaw);return ARROW8[((Math.round(Math.atan2(rt,fwd)/(Math.PI/4))%8)+8)%8];}
-function renderQuest(fresh){const el=$('quest');if((!tut&&!build)||!running){el.hidden=true;$('aimTip').hidden=true;return;}el.hidden=false;
+function renderQuest(fresh){const el=$('quest');if((!tut&&!build)||!running){el.hidden=true;$('aimTip').hidden=true;openQuest(false);return;}el.hidden=false;
   $('qSkip').textContent=build&&build.kind==='plan'?'Stop building':tut&&tut.more?'Stop tips':'Skip guide';
   if(build){const sg=STAGES[build.stage];$('qStep').textContent=(build.kind==='house'?`Quick guide · ${tut?tut.step+1:6} of ${CORE_N} · `:'House blueprint · ')+`Part ${build.stage+1} of ${STAGES.length}`;
     $('qTitle').textContent=sg.name;$('qText').textContent=sg.tip();$('qKeys').innerHTML=(isTouch?['Aim','Place']:['Aim','Right click']).map(k=>`<kbd>${k}</kbd>`).join('');$('qBar').style.width=(build.stage/STAGES.length*100)+'%';updateQuestLive();return;}
@@ -1448,7 +1476,7 @@ function renderQuest(fresh){const el=$('quest');if((!tut&&!build)||!running){el.
   $('qStep').textContent=tut.more?`More tips · ${st-CORE_N+1} of ${TUT.length-CORE_N}`:`Quick guide · ${st+1} of ${CORE_N}`;$('qTitle').textContent=q.t;$('qText').textContent=q.d();
   $('qKeys').innerHTML=q.k().map(k=>`<kbd>${k}</kbd>`).join('');$('qBar').style.width=((tut.more?(st-CORE_N)/(TUT.length-CORE_N):st/CORE_N)*100)+'%';
   if(fresh&&st>0)snd('pop');updateQuestLive();}
-function updateQuestLive(){if(!running)return;livePic();
+function updateQuestLive(){if(!running)return;livePic();fitQuest();
   if(build){const all=stageCells(),done=all.filter(cellDone).length,id=nextG?nextG.id:all[0].id;$('qLive').innerHTML=`${done} of ${all.length} placed in this part<br><span class="use"><img src="${icon(id)}" alt="">Block: ${DEF[id].name}</span>`;$('qLive').hidden=false;return;}
   if(!tut)return;const st=tut.step,q=TUT[st];let extra='';
   if(q.n)extra=`${tut.cnt||0} of ${q.n} placed`;
@@ -1457,7 +1485,24 @@ function updateQuestLive(){if(!running)return;livePic();
   if(curType!==tut.world&&EVK[st]!=='world')extra=`Go back to ${WORLDS[tut.world].name} to keep going`;
   $('qLive').innerHTML=extra;$('qLive').hidden=!extra;}
 $('qSkip').onclick=()=>{if(build&&build.kind==='plan'){stopBuild();toast('Blueprint removed');return;}const m=tut&&tut.more;endGuide(false);toast(m?'Tips closed. Open Help to find More tips again':'Guide closed. Press G or tap Guide to start it again');};
-$('qHide').onclick=()=>{$('quest').classList.toggle('min');$('qHide').textContent=$('quest').classList.contains('min')?'Show':'Hide';};
+$('qHide').onclick=()=>{$('quest').classList.toggle('min');$('qHide').textContent=$('quest').classList.contains('min')?'Show':'Hide';fitQuest();};
+// compact guide card on phones (approved 11 Dec): it sits in the free space between the menu, joystick, hotbar and touch buttons. If the step text
+// does not fit there, only the title shows; a tap on the card opens the full step until the next tap, and that tap does nothing in the game.
+const QC=window.matchMedia('(pointer:coarse) and (max-width:560px),(pointer:coarse) and (orientation:landscape) and (max-height:500px)');let qFit='',qOpen=false;
+function fitQuest(){const el=$('quest');if(el.hidden)return;
+  if(!QC.matches){if(qFit){qFit='';openQuest(false);el.classList.remove('cq','ct');el.style.cssText='';}return;}
+  const R=id=>$(id).getBoundingClientRect(),j=R('joy'),t=R('tbtns'),m=R('menu'),end=r=>r.left+r.width,low=r=>r.top+r.height,side=window.innerWidth>window.innerHeight;
+  let x0=j.left-20,x1=t.left-4,y0=low(m)+2,y1=j.top-2,x2=0;
+  if(side){x0=end(m)+8;y0=m.top;if(x1-x0<140){x0=end(j)+4;x2=x1;x1=window.innerWidth/2-12;y0=low(R('hearts'))+4;y1=R('hotbar').top-4;}}// smallest phones: beside the aiming dot if it fits
+  const key=[x0,x1,y0,y1,qOpen,el.classList.contains('min'),$('qStep').textContent,$('qText').textContent,$('qSkip').textContent].join('|');if(key===qFit)return;qFit=key;
+  el.classList.add('cq');el.classList.toggle('cx',qOpen);if(qOpen){el.classList.remove('ct');el.style.cssText='';return;}
+  el.style.cssText=`left:${x0}px;top:0;width:${Math.min(300,x1-x0)}px`;el.classList.remove('ct');
+  if(el.classList.contains('min')||el.offsetHeight>y1-y0)el.classList.add('ct');
+  if(x2&&(el.offsetHeight>y1-y0||el.scrollWidth>el.clientWidth))el.style.width=x2-x0+'px';
+  el.style.top=(side?y0:y1-el.offsetHeight)+'px';}
+function openQuest(on){if(qOpen===on)return;qOpen=on;$('qCatch').hidden=!on;$('hud').classList.toggle('qx',on);fitQuest();}
+$('quest').onclick=e=>{if($('quest').classList.contains('ct')&&!e.target.closest('button'))openQuest(true);};
+$('qCatch').onclick=()=>openQuest(false);
 // ================= HUD
 function updateHUD(){let hs='';for(let k=0;k<5;k++)hs+=`<span class="${k<P.hearts?'':'off'}">●</span>`;$('hearts').innerHTML=hs;$('coins').textContent=S.coins;
   const k=rankIdx(S.aura),cur=RANKS[k],nx=RANKS[k+1];$('rank').textContent=cur.name;$('auraNum').textContent=`${S.aura} aura`+(nx?` · next ${nx.min}`:'');
@@ -1547,7 +1592,7 @@ function openShop(){openPanel('Shop',body=>{const draw=()=>{const d=S.inv[B.DIAM
 function openWorlds(){openPanel('Isles',body=>{body.innerHTML='<p class="sub">Fly to another set of isles. Your builds on each are saved.</p>';
   for(const k in WORLDS){const w=WORLDS[k];const row=document.createElement('div');row.className='row';row.innerHTML=`<div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(${w.strata.join(',')})"></div><div class="grow">${w.name}${k===curType?' (you are here)':''}<small>${w.blurb}</small></div>`;
     const b=document.createElement('button');b.className='btn gold';b.textContent=k===curType?'Here':'Go';b.disabled=k===curType;b.onclick=()=>{closePanel();toast(`Going to ${w.name}…`);setTimeout(()=>{loadWorld(k);persist();pop(w.name.toUpperCase(),'Welcome!');tutEv('world');},40);};row.appendChild(b);body.appendChild(row);}});}
-const VERSION='2026.12-w3',FB_URL='https://refinery-five.vercel.app/api/feedback';
+const VERSION='2026.12.15',FB_URL='https://refinery-five.vercel.app/api/feedback';
 const FB={praise:{label:'I love it',q:'What do you love?',r:['Building','My pet','The isles','The animals and Isle Folk','Everything!']},
   confusing:{label:'Something is hard',q:'What is hard?',r:['Turning and looking','Placing or breaking blocks','Doors or furniture','I got lost','I don\'t know what to do next','The guide is too long']},
   bug:{label:'Bug',q:'What went wrong?',r:['I got stuck','A block won\'t place','My pet got in the way','Something looks wrong','The game froze or went slow','My world didn\'t save']}};
@@ -1574,8 +1619,8 @@ function openHelp(){openPanel('How to play',body=>{body.innerHTML=`<div class="k
   <button class="btn gold" id="planBtn">Build this house here, step by step</button> <button class="btn" id="guideBtn">Start the quick guide</button> <button class="btn" id="tipsBtn">More tips (12)</button></div><div class="keys" style="margin-top:14px">
   <b>Stuck?</b><span>Hold Space (Jump) while walking into a wall to climb up it. You can also place a block under your feet while looking down to build yourself up</span><b>Go home (R)</b><span>Takes you back to where you started. The yellow beam of light shows where home is, and you come back there if you faint</span><b>Map</b><span>Top left. You are the white arrow, home is the yellow square, Doggy and Mew are pink, Gloomies are red. Tap the map to hide it</span><b>Torch (T)</b><span>Turn your torch on and off to see in the dark and in caves</span><b>Aura farm (F)</b><span>Hold still and hold F to farm aura</span><b>6 7</b><span>Type 6 then 7 quickly</span>
   <b>Q · C · B · M</b><span>Blocks, Craft, Shop, Worlds</span></div>
-  <p class="sub" style="margin-top:14px"><b>Isle Folk:</b> every isle has a little town (green house on the map) linked by a rainbow bridge. Press E on one of the Isle Folk to see their shop, and sell Aura Gems for 12 coins. <b>Creatures:</b> click to pet them for aura. <b>Fizz Pops</b> are fizzy candy balls: tap one and it bursts into confetti and coins. <b>Dream Pods:</b> dream at night to skip to morning and get +25 aura. <b>Bounce Pads:</b> jump on them to fly up high. <b>Falling off?</b> A cloud catches you and carries you back.</p><p class="sub">Gloomies are shadow puffs that drift in at night. Shine your torch on them, or tap them, and they turn into friendly glow-sprites. A house with a roof keeps them out, and Doggy and Mew calm them for you too. Treasure sits on the tiny floating rocks and in the sun temples. Crystal Nodes grow under the islands and give Aura Gems.</p>
-  <h3 style="font-family:var(--display);font-weight:400;color:var(--pink);margin:14px 0 6px">For grown-ups</h3><p class="sub">Healthy play for children aged 7 to 12:</p><div class="keys"><b>Each day</b><span>Under 2 hours of screen use outside schoolwork</span><b>Breaks</b><span>Short breaks to rest the eyes and move about. This game offers a stretch break after every 30 minutes of play</span><b>Meals</b><span>Keep mealtimes screen-free</span><b>Bedtime</b><span>No screens in the hour before bed</span><b>Active play</b><span>At least an hour of active play every day, outdoors when you can</span></div><p class="sub" style="margin-top:10px">Based on Singapore MOH Grow Well SG (2025) and American Academy of Pediatrics advice.</p>`;const strip=body.querySelector('#strip');STAGES.forEach((sg,i)=>{const f=document.createElement('figure');const cv=document.createElement('canvas');cv.width=300;cv.height=130;f.appendChild(cv);const cap=document.createElement('figcaption');cap.innerHTML=`<b>${i+1}. ${sg.name}</b>${['A square of Concrete, 4 by 4. Leave a gap at the front for the door.','Another row on top. Use Glass Rock for windows.','Walk in through the gap. Add a Lamp, a Chair and a Bed.','Wood across the top. Reach it from inside.','2 Glass Rock blocks in the gap. Press E to open it.'][i]}`;f.appendChild(cap);strip.appendChild(f);drawPic(cv,c=>{const k=STAGE_OF[c.part];return k<i?'done':k===i?'next':'future';},sg.layer);});
+  <p class="sub" style="margin-top:14px"><b>Isle Folk:</b> every isle has a little town (green house on the map) linked by a rainbow bridge. ${keyTxt('Press E')} on one of the Isle Folk to see their shop, and sell Aura Gems for 12 coins. <b>Creatures:</b> ${isTouch?'tap Use on them to pet them':'click to pet them'} for aura. <b>Fizz Pops</b> are fizzy candy balls: tap one and it bursts into confetti and coins. <b>Dream Pods:</b> dream at night to skip to morning and get +25 aura. <b>Bounce Pads:</b> jump on them to fly up high. <b>Falling off?</b> A cloud catches you and carries you back.</p><p class="sub">Gloomies are shadow puffs that drift in at night. Shine your torch on them, or tap them, and they turn into friendly glow-sprites. A house with a roof keeps them out, and Doggy and Mew calm them for you too. Treasure sits on the tiny floating rocks and in the sun temples. Crystal Nodes grow under the islands and give Aura Gems.</p>
+  <h3 style="font-family:var(--display);font-weight:400;color:var(--pink);margin:14px 0 6px">For grown-ups</h3><p class="sub">Healthy play for children aged 7 to 12:</p><div class="keys"><b>Each day</b><span>Under 2 hours of screen use outside schoolwork</span><b>Breaks</b><span>Short breaks to rest the eyes and move about. This game offers a stretch break after every 30 minutes of play</span><b>Meals</b><span>Keep mealtimes screen-free</span><b>Bedtime</b><span>No screens in the hour before bed</span><b>Active play</b><span>At least an hour of active play every day, outdoors when you can</span></div><p class="sub" style="margin-top:10px">Based on Singapore MOH Grow Well SG (2025) and American Academy of Pediatrics advice.</p>`;const strip=body.querySelector('#strip');STAGES.forEach((sg,i)=>{const f=document.createElement('figure');const cv=document.createElement('canvas');cv.width=300;cv.height=130;f.appendChild(cv);const cap=document.createElement('figcaption');cap.innerHTML=`<b>${i+1}. ${sg.name}</b>${keyTxt(['A square of Concrete, 4 by 4. Leave a gap at the front for the door.','Another row on top. Use Glass Rock for windows.','Walk in through the gap. Add a Lamp, a Chair and a Bed.','Wood across the top. Reach it from inside.','2 Glass Rock blocks in the gap. Press E to open it.'][i])}`;f.appendChild(cap);strip.appendChild(f);drawPic(cv,c=>{const k=STAGE_OF[c.part];return k<i?'done':k===i?'next':'future';},sg.layer);});
   body.querySelector('#planBtn').onclick=showPlan;body.querySelector('#guideBtn').onclick=()=>{closePanel();startGuide();};body.querySelector('#tipsBtn').onclick=openTips;
   const ls=body.querySelector('#lookSp'),drawLs=()=>{ls.innerHTML=[['Slow',.6],['Normal',1],['Fast',1.5]].map(([n,v])=>`<button class="btn${(S.look||1)===v?' gold':''}" data-v="${v}" style="padding:4px 12px;margin-right:6px">${n}</button>`).join('')+' How fast you turn and look';ls.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.look=+b.dataset.v;persist();drawLs();});};drawLs();
   const v=document.createElement('p');v.className='sub';v.style.marginTop='14px';v.textContent='Aura Isles '+VERSION;body.appendChild(v);});}
