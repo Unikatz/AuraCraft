@@ -52,4 +52,6 @@ for(const kind of ['sheep','dog']){t.addMob(kind,X0+5.5,FY+1,Z0+4.5);const m=t.m
 ok(/^\d{4}\.\d{2}\.\d{2}$/.test(t.VERSION)&&String(elx('ver').textContent)==='Aura Isles '+t.VERSION,'version label is the build date: '+t.VERSION);
 // 4) the new card layout applies to touch screens only, phone sizes only
 const rules=[...html.matchAll(/@media ([^{]*coarse[^{]*)\{/g)].map(m=>m[1]);
-ok(rules.length===2&&rules.every(r=>/orientation:landscape/.test(r)&&/max-height:500px/.test(r)),'sideways layout is only for touch screens held sideways, up to 500 px high');
+// (22 Dec: the short upright phone rule approved 18 Dec is the only other touch rule; it is checked in tests/dec-22.js)
+const side=rules.filter(r=>/orientation:landscape/.test(r));
+ok(side.length===2&&side.every(r=>/max-height:500px/.test(r))&&rules.length-side.length===1&&/orientation:portrait/.test(rules.find(r=>!side.includes(r))),'sideways layout is only for touch screens held sideways, up to 500 px high');

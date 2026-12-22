@@ -2,7 +2,12 @@
 
 ## On preview (not live yet)
 
-Nothing yet.
+Build 2026.12.22 (Tuesday build, 22 Dec).
+
+- Short upright phones (up to 390 px wide and 600 px high, or up to 351 px wide and 620 px high, which is how many phones measure while the browser bars show): a smaller map (74 px), tighter spacing at the top (the version label sits beside the last menu row) and touch buttons 44 px high instead of 52 px, so the menu buttons (Shop, Help, Tell us, Sound and the rest) no longer lie under the touch buttons. Measured with the real fonts in phone emulation: every menu button can be tapped at 360 x 560, 375 x 553 and 390 x 580 with the guide on, opened, hidden and skipped, and the guide card covers nothing. Not met at 320 x 568: with the guide skipped all 10 menu buttons work (live game: 7 blocked), but with the guide on the card lies over the menu (over the version label, and for the house steps also Guide and Go home). Sizes outside the rule look exactly as before (13 checked, phones, tablet and computer). Fixed in our tests only, not yet on a real phone. (Approver, 18 Dec, changed; dev review)
+- Help on touch screens: the map is "Top left, or above the block bar when you hold the phone sideways" (it moves there on sideways phones). Computer text unchanged. Two code comments no longer say the Wood Door cannot be placed. (Approver, 18 Dec; dev review)
+- The version label is 2026.12.22. (Owner, 14 Dec)
+- Tests: new `tests/dec-22.js` (14 checks, touch and computer: Help map line, version label, the short upright phone rule changes layout only, the comments). `tests/dec-15.js` now allows the one approved upright rule besides the two sideways rules (same strictness for the sideways rules). `tests/phone-layout.js` (run by hand, needs Playwright) now loads the real fonts from a local copy and says FAIL if it cannot, checks the 4 short upright sizes, the layout switch both ways with a finger on the joystick or Jump, that 13 other sizes look exactly like the live game, that 320 x 480 is no worse than the live game, and shows 568 x 270 as a KNOWN problem, not a pass.
 
 ## 15 Dec 2026: build 2026.12.15
 

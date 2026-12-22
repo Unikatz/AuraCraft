@@ -163,6 +163,14 @@ button:focus-visible{outline:3px solid var(--aura);outline-offset:2px}
   #menu button{padding:5px 8px;font-size:12px}#menu kbd{display:none}
   #tbtns{grid-template-columns:repeat(3,52px)}
 }
+/* short upright phones (approved 18 Dec): smaller map, tighter spacing at the top, shorter touch buttons, so no menu button lies under the
+   touch buttons. Only the sizes where buttons were blocked: up to 390 px wide and 600 px high, or up to 351 px wide and 620 px high */
+@media (pointer:coarse) and (orientation:portrait) and (max-width:390px) and (max-height:600px),(pointer:coarse) and (orientation:portrait) and (max-width:351px) and (max-height:620px){
+  .hud{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}#topbar,.leftcol{gap:5px}.left{gap:5px}.chip{padding:3px 7px;gap:6px}#hearts{gap:4px}
+  #map{width:74px;height:74px}#mapBox{gap:3px;padding:5px}
+  #menu{gap:5px}#menu button{padding:5px 5px}#ver{width:64px!important;line-height:1.2}
+  #tbtns{gap:6px}#tbtns button{height:44px}
+}
 /* phones held sideways: menu and chips at the top left, map above the hotbar, nothing under the hotbar or the touch buttons */
 @media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
   #topbar{display:grid;grid-template-columns:minmax(0,334px) minmax(0,1fr);gap:4px 8px;margin:-4px 202px 0 0}
@@ -365,7 +373,7 @@ def(B.TABLE,{name:'Wood Table',t:['planks'],opaque:false,shape:'tbl',free:true,t
 def(B.PET_HOUSE,{name:'Pet House',t:['planks'],opaque:false,shape:'pet',free:true,tip:'A wooden pet house that sits on 4 blocks of floor (2 x 2). Your pet can sleep here'});
 // a block from a newer version: shown as a plain placeholder, never placeable, never changed (the save keeps its real id)
 def(B.MYSTERY,{name:'Mystery Block',t:['stone'],noplace:true,tip:'A block from a newer Aura Isles. It is kept safe here'});
-// Wood Door, step 1 of 2: the ids exist so `stable` knows them, but nobody can place them yet (rollback rule). Never remove or reuse these ids.
+// Wood Door (step 1 added the ids, step 2 of 14 Dec made the Wood Door placeable; the Open Wood Door is never placed by hand). Never remove or reuse these ids.
 def(B.WOOD_DOOR,{name:'Wood Door',t:['door_wood'],free:true,tip:'A wooden door. Press E on it to open it'});
 def(B.WOOD_DOOR_OPEN,{name:'Open Wood Door',t:['door_wood_open'],solid:false,opaque:false,trans:true,noplace:true});
 const NB=DEF.length, SOLID=new Uint8Array(NB), OPAQ=new Uint8Array(NB), FLUID=new Uint8Array(NB);
@@ -1112,7 +1120,7 @@ function doUse(){if(P.dead)return;if(P.sit){standUp();return;}const h=pick(true)
     if(id===B.GLASS){for(const yy of ys)if(get(x,yy,z)===B.GLASS)setBlock(x,yy,z,B.GLASS_OPEN,0,wd.p.has(I(x,yy,z)));snd('pop');toast('Glass door opened');tutEv('door');return;}
     if(ys.some(yy=>x<P.x+.3&&x+1>P.x-.3&&z<P.z+.3&&z+1>P.z-.3&&yy<P.y+P.h&&yy+1>P.y)){toast('Step out of the doorway first');return;}
     for(const yy of ys)if(get(x,yy,z)===B.GLASS_OPEN)setBlock(x,yy,z,B.GLASS,0,true);snd('pop');toast('Glass door closed');return;}
-  if(id===B.WOOD_DOOR||id===B.WOOD_DOOR_OPEN){// Wood Door (not placeable yet): the same one-press, 2-high door as glass
+  if(id===B.WOOD_DOOR||id===B.WOOD_DOOR_OPEN){// Wood Door: the same one-press, 2-high door as glass
     const isD=v=>v===B.WOOD_DOOR||v===B.WOOD_DOOR_OPEN,py2=isD(get(x,y-1,z))?y-1:isD(get(x,y+1,z))?y+1:-1,ys=py2<0?[y]:[y,py2];
     if(id===B.WOOD_DOOR){for(const yy of ys)if(get(x,yy,z)===B.WOOD_DOOR)setBlock(x,yy,z,B.WOOD_DOOR_OPEN,0,wd.p.has(I(x,yy,z)));snd('pop');toast('Wood door opened');return;}
     if(ys.some(yy=>x<P.x+.3&&x+1>P.x-.3&&z<P.z+.3&&z+1>P.z-.3&&yy<P.y+P.h&&yy+1>P.y)){toast('Step out of the doorway first');return;}
@@ -1592,7 +1600,7 @@ function openShop(){openPanel('Shop',body=>{const draw=()=>{const d=S.inv[B.DIAM
 function openWorlds(){openPanel('Isles',body=>{body.innerHTML='<p class="sub">Fly to another set of isles. Your builds on each are saved.</p>';
   for(const k in WORLDS){const w=WORLDS[k];const row=document.createElement('div');row.className='row';row.innerHTML=`<div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(${w.strata.join(',')})"></div><div class="grow">${w.name}${k===curType?' (you are here)':''}<small>${w.blurb}</small></div>`;
     const b=document.createElement('button');b.className='btn gold';b.textContent=k===curType?'Here':'Go';b.disabled=k===curType;b.onclick=()=>{closePanel();toast(`Going to ${w.name}…`);setTimeout(()=>{loadWorld(k);persist();pop(w.name.toUpperCase(),'Welcome!');tutEv('world');},40);};row.appendChild(b);body.appendChild(row);}});}
-const VERSION='2026.12.15',FB_URL='https://refinery-five.vercel.app/api/feedback';
+const VERSION='2026.12.22',FB_URL='https://refinery-five.vercel.app/api/feedback';
 const FB={praise:{label:'I love it',q:'What do you love?',r:['Building','My pet','The isles','The animals and Isle Folk','Everything!']},
   confusing:{label:'Something is hard',q:'What is hard?',r:['Turning and looking','Placing or breaking blocks','Doors or furniture','I got lost','I don\'t know what to do next','The guide is too long']},
   bug:{label:'Bug',q:'What went wrong?',r:['I got stuck','A block won\'t place','My pet got in the way','Something looks wrong','The game froze or went slow','My world didn\'t save']}};
@@ -1617,7 +1625,7 @@ function openHelp(){openPanel('How to play',body=>{body.innerHTML=`<div class="k
   <p class="sub">To place a block, aim at the top or side of a block that is already there and right click (tap Place). The new block sticks to the side you aimed at. Build in this order:</p>
   <div class="strip" id="strip"></div>
   <button class="btn gold" id="planBtn">Build this house here, step by step</button> <button class="btn" id="guideBtn">Start the quick guide</button> <button class="btn" id="tipsBtn">More tips (12)</button></div><div class="keys" style="margin-top:14px">
-  <b>Stuck?</b><span>Hold Space (Jump) while walking into a wall to climb up it. You can also place a block under your feet while looking down to build yourself up</span><b>Go home (R)</b><span>Takes you back to where you started. The yellow beam of light shows where home is, and you come back there if you faint</span><b>Map</b><span>Top left. You are the white arrow, home is the yellow square, Doggy and Mew are pink, Gloomies are red. Tap the map to hide it</span><b>Torch (T)</b><span>Turn your torch on and off to see in the dark and in caves</span><b>Aura farm (F)</b><span>Hold still and hold F to farm aura</span><b>6 7</b><span>Type 6 then 7 quickly</span>
+  <b>Stuck?</b><span>Hold Space (Jump) while walking into a wall to climb up it. You can also place a block under your feet while looking down to build yourself up</span><b>Go home (R)</b><span>Takes you back to where you started. The yellow beam of light shows where home is, and you come back there if you faint</span><b>Map</b><span>${isTouch?'Top left, or above the block bar when you hold the phone sideways':'Top left'}. You are the white arrow, home is the yellow square, Doggy and Mew are pink, Gloomies are red. Tap the map to hide it</span><b>Torch (T)</b><span>Turn your torch on and off to see in the dark and in caves</span><b>Aura farm (F)</b><span>Hold still and hold F to farm aura</span><b>6 7</b><span>Type 6 then 7 quickly</span>
   <b>Q · C · B · M</b><span>Blocks, Craft, Shop, Worlds</span></div>
   <p class="sub" style="margin-top:14px"><b>Isle Folk:</b> every isle has a little town (green house on the map) linked by a rainbow bridge. ${keyTxt('Press E')} on one of the Isle Folk to see their shop, and sell Aura Gems for 12 coins. <b>Creatures:</b> ${isTouch?'tap Use on them to pet them':'click to pet them'} for aura. <b>Fizz Pops</b> are fizzy candy balls: tap one and it bursts into confetti and coins. <b>Dream Pods:</b> dream at night to skip to morning and get +25 aura. <b>Bounce Pads:</b> jump on them to fly up high. <b>Falling off?</b> A cloud catches you and carries you back.</p><p class="sub">Gloomies are shadow puffs that drift in at night. Shine your torch on them, or tap them, and they turn into friendly glow-sprites. A house with a roof keeps them out, and Doggy and Mew calm them for you too. Treasure sits on the tiny floating rocks and in the sun temples. Crystal Nodes grow under the islands and give Aura Gems.</p>
   <h3 style="font-family:var(--display);font-weight:400;color:var(--pink);margin:14px 0 6px">For grown-ups</h3><p class="sub">Healthy play for children aged 7 to 12:</p><div class="keys"><b>Each day</b><span>Under 2 hours of screen use outside schoolwork</span><b>Breaks</b><span>Short breaks to rest the eyes and move about. This game offers a stretch break after every 30 minutes of play</span><b>Meals</b><span>Keep mealtimes screen-free</span><b>Bedtime</b><span>No screens in the hour before bed</span><b>Active play</b><span>At least an hour of active play every day, outdoors when you can</span></div><p class="sub" style="margin-top:10px">Based on Singapore MOH Grow Well SG (2025) and American Academy of Pediatrics advice.</p>`;const strip=body.querySelector('#strip');STAGES.forEach((sg,i)=>{const f=document.createElement('figure');const cv=document.createElement('canvas');cv.width=300;cv.height=130;f.appendChild(cv);const cap=document.createElement('figcaption');cap.innerHTML=`<b>${i+1}. ${sg.name}</b>${keyTxt(['A square of Concrete, 4 by 4. Leave a gap at the front for the door.','Another row on top. Use Glass Rock for windows.','Walk in through the gap. Add a Lamp, a Chair and a Bed.','Wood across the top. Reach it from inside.','2 Glass Rock blocks in the gap. Press E to open it.'][i])}`;f.appendChild(cap);strip.appendChild(f);drawPic(cv,c=>{const k=STAGE_OF[c.part];return k<i?'done':k===i?'next':'future';},sg.layer);});
