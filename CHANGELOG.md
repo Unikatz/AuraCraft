@@ -2,7 +2,8 @@
 
 ## On preview (not live yet)
 
-(nothing yet)
+- Wood Door new look: softer wood with two upright plank lines and one knob. One door block is a small complete door; doors stacked on top of each other join into one tall door without the dark line between them (knob on the bottom part); an open door is a light frame through the whole doorway. Same blocks, same name, same saves, opens and closes the same way; every other block looks the same. Not live until the owner has seen the screenshots. (Owner, E4 a 24 Dec and E5 a 29 Dec; Approver, 25 Dec; feedback issue 5)
+- Tests: new `tests/door-look.js` (25 checks). `tests/hook.js` also exposes `doorSide`, `TILE` and `DOOR_JOIN` (skipped for older builds).
 
 ## 29 Dec 2026: build 2026.12.29
 

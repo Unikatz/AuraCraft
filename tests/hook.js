@@ -4,3 +4,4 @@ Object.assign(window.__t,{BRK,closePanel,addMob,isPet,MYSTERY:B.MYSTERY});Object
 Object.assign(window.__t,{PLAY,DAY_KEY,showWrap,BAG_ORDER,DEF,persist});
 Object.assign(window.__t,{toast,selectSlot,keyTxt});
 if(typeof music==='function'){Object.assign(window.__t,{music});Object.defineProperty(window.__t,'MUS',{get:()=>MUS});}// older builds (origin/main, stable) have no music
+if(typeof doorSide==='function')Object.assign(window.__t,{doorSide,TILE,DOOR_JOIN});// Wood Door look (29 Dec); older builds have none

@@ -375,8 +375,8 @@ def(B.PET_HOUSE,{name:'Pet House',t:['planks'],opaque:false,shape:'pet',free:tru
 // a block from a newer version: shown as a plain placeholder, never placeable, never changed (the save keeps its real id)
 def(B.MYSTERY,{name:'Mystery Block',t:['stone'],noplace:true,tip:'A block from a newer Aura Isles. It is kept safe here'});
 // Wood Door (step 1 added the ids, step 2 of 14 Dec made the Wood Door placeable; the Open Wood Door is never placed by hand). Never remove or reuse these ids.
-def(B.WOOD_DOOR,{name:'Wood Door',t:['door_wood'],free:true,tip:'A wooden door. Press E on it to open it'});
-def(B.WOOD_DOOR_OPEN,{name:'Open Wood Door',t:['door_wood_open'],solid:false,opaque:false,trans:true,noplace:true});
+def(B.WOOD_DOOR,{name:'Wood Door',t:['door_wood','door_w1','door_wood'],free:true,tip:'A wooden door. Press E on it to open it'});
+def(B.WOOD_DOOR_OPEN,{name:'Open Wood Door',t:['door_wood_open','door_wo1','door_wood_open'],solid:false,opaque:false,trans:true,noplace:true});
 const NB=DEF.length, SOLID=new Uint8Array(NB), OPAQ=new Uint8Array(NB), FLUID=new Uint8Array(NB);
 for(let i=0;i<NB;i++){SOLID[i]=DEF[i].solid?1:0;OPAQ[i]=DEF[i].opaque?1:0;FLUID[i]=DEF[i].fluid?1:0;}
 const LIMITED=new Set([B.DIAMOND,B.TNT,B.MINI_TNT,B.DIA_CHAIR,B.WARM_WATER,B.CLEAN_WATER]);
@@ -470,6 +470,25 @@ paint('lantern_face',(P)=>{toy(P,'#ff9ac8');each((x,y)=>{const eye=y>=5&&y<=6&&(
 paint('lantern_top',(P)=>{toy(P,'#ff9ac8');dot(P,7,7,hex('#7edb62'));});
 paint('door_wood',(P)=>{toy(P,'#e0a864');for(let y=2;y<14;y++){P(7,y,hex('#c08455'));P(8,y,hex('#c08455'));}dot(P,11,8,hex('#ffe066'));});
 paint('door_wood_open',(P)=>each((x,y)=>{const e=x<2||y<2||x>13||y>13;P(x,y,hex('#e0a864'),e?235:12);}));
+// Wood Door new look (owner E4 a and E5 a, Approver 25 Dec): softer wood, two upright plank lines, one knob. A single door is a small complete
+// door; stacked doors join into one tall door (top part, middle parts, bottom part with the knob). Open: a light frame through the whole doorway.
+function doorPic(P,top,bot,open){const w=hex('#e8b97c'),g=hex('#c9935a'),n=hex('#b98350');
+  each((x,y)=>{if(open){const e=x<2||x>13||(top&&y<2)||(bot&&y>13);P(x,y,hex('#e0a864'),e?235:12);return;}
+    let k=1;if(x<=1)k*=1.08;if(x>=14)k*=.9;if(top&&y<=1)k*=1.1;if(bot&&y>=14)k*=.88;P(x,y,mul(w,k));});
+  if(open){if(top){P(2,2,n,235);P(13,2,n,235);}return;}
+  for(let y=top?3:0;y<=(bot?12:15);y++){P(4,y,g);P(10,y,g);}
+  if(top)for(const x of[0,1,14,15]){P(x,0,n);P(x,1,n);}}
+paint('door_w1',P=>{doorPic(P,true,true);dot(P,12,8,hex('#ffe066'));});
+paint('door_wtop',P=>doorPic(P,true,false));
+paint('door_wmid',P=>doorPic(P,false,false));
+paint('door_wbot',P=>{doorPic(P,false,true);dot(P,12,2,hex('#ffe066'));});
+paint('door_wo1',P=>doorPic(P,true,true,true));
+paint('door_wotop',P=>doorPic(P,true,false,true));
+paint('door_womid',P=>doorPic(P,false,false,true));
+paint('door_wobot',P=>doorPic(P,false,true,true));
+// which picture a Wood Door side shows, from the same door block above (a) and below (b): a stack is one tall door, knob on the bottom part
+function doorSide(id,x,y,z){const a=y+1<H&&vox[I(x,y+1,z)]===id,b=y>0&&vox[I(x,y-1,z)]===id,o=id===B.WOOD_DOOR_OPEN?'o':'';
+  return TILE['door_w'+o+(a&&b?'mid':a?'bot':b?'top':'1')];}
 for(const d of DEF){const t=d.t.map(n=>TILE[n]);d.tt=t.length===1?[t[0],t[0],t[0]]:t;}
 // average colour of each block (for particles)
 const BCOL=[];{const data=actx.getImageData(0,0,256,256).data;for(let id=0;id<NB;id++){const t=DEF[id].tt[1];let r=0,g=0,b=0,n=0;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const o=(((t/16|0)*16+y)*256+(t%16)*16+x)*4;r+=data[o];g+=data[o+1];b+=data[o+2];n++;}BCOL[id]=[r/n/255,g/n/255,b/n/255];}}
@@ -681,12 +700,16 @@ const hemi=new THREE.HemisphereLight(0xffffff,0x554466,.9);scene.add(hemi);
 const sunLight=new THREE.DirectionalLight(0xffffff,.5);sunLight.position.set(.4,1,.3);scene.add(sunLight);
 const tex=new THREE.CanvasTexture(atlas);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
 const U={map:{value:tex},uDay:{value:1},uNight:{value:0},uSkyTint:{value:new THREE.Vector3(1,1,1)},uGlowTint:{value:new THREE.Vector3(.55,.8,1)},uFog:{value:new THREE.Vector3(.5,.7,1)},uFogNear:{value:34},uFogFar:{value:72},uCam:{value:new THREE.Vector3()},uDir:{value:new THREE.Vector3(0,0,-1)},uTorch:{value:0},uInk:{value:1},uCut:{value:.5}};
+// Wood Door (owner E5 a): the door half pictures have no dark line on the edge they share with the other half. Found by the picture's place
+// in the atlas, so the shader input is the same as before and no other block's outline can change.
+const DOOR_JOIN=(()=>{const top=['door_wmid','door_wbot','door_womid','door_wobot'],bot=['door_wtop','door_wmid','door_wotop','door_womid'],
+  eq=n=>`ti==${TILE[n]}.0`;return `{float ti=(15.0-floor(vUv.y*16.0))*16.0+floor(vUv.x*16.0);if(lt.y>0.5){if(${top.map(eq).join('||')})q.y=-1.0;}else{if(${bot.map(eq).join('||')})q.y=-1.0;}}`;})();
 const VS=`attribute vec4 aL;varying vec2 vUv;varying vec4 vL;varying float vDist;varying vec3 vPos;
 void main(){vUv=uv;vL=aL;vPos=position;vec4 mv=modelViewMatrix*vec4(position,1.0);vDist=length(mv.xyz);gl_Position=projectionMatrix*mv;}`;
 const FS=`uniform sampler2D map;uniform float uDay;uniform float uNight;uniform vec3 uSkyTint;uniform vec3 uGlowTint;uniform vec3 uFog;uniform float uFogNear;uniform float uFogFar;uniform float uCut;uniform vec3 uCam;uniform vec3 uDir;uniform float uTorch;uniform float uInk;
 varying vec2 vUv;varying vec4 vL;varying float vDist;varying vec3 vPos;
 void main(){vec4 t=texture2D(map,vUv);if(t.a<uCut)discard;
-vec2 lt=fract(vUv*16.0);vec2 q=abs(lt-0.5)-vec2(0.5-0.22);float sd=length(max(q,0.0))+min(max(q.x,q.y),0.0)-0.22;float ink=smoothstep(-0.075,-0.045,sd)*uInk*(1.0-smoothstep(20.0,44.0,vDist));
+vec2 lt=fract(vUv*16.0);vec2 q=abs(lt-0.5)-vec2(0.5-0.22);${DOOR_JOIN}float sd=length(max(q,0.0))+min(max(q.x,q.y),0.0)-0.22;float ink=smoothstep(-0.075,-0.045,sd)*uInk*(1.0-smoothstep(20.0,44.0,vDist));
 t.rgb*=1.0+0.10*smoothstep(-0.3,-0.12,sd)*(1.0-step(-0.045,sd))*step(lt.y,lt.x+0.0)*0.0;
 t.rgb=mix(t.rgb,t.rgb*0.32+vec3(0.06,0.03,0.12),ink);t.a=max(t.a,ink*0.85);
 vec3 light=(uSkyTint*vL.y*uDay+uGlowTint*vL.z*1.1+vec3(1.0,0.82,0.55)*vL.w*uNight*1.15)*(0.55+0.45*vL.x);
@@ -762,6 +785,7 @@ function buildChunk(cx,cz){const O={p:[],u:[],a:[],i:[]},T={p:[],u:[],a:[],i:[]}
       if(d.trans){if(nid===id)continue;if(d.fluid&&FLUID[nid])continue;}
       let sky=1,g=0,l=0;if(inb){const ni=I(nx,ny,nz);sky=skyAt(nx,ny,nz);g=G[ni]/13;l=L[ni]/13;}
       if(d.glow)g=Math.max(g,d.glow/13);if(d.lamp)l=Math.max(l,d.lamp/13);
+      if(f.k===1&&(id===B.WOOD_DOOR||id===B.WOOD_DOOR_OPEN)){quad(buf,x,y,z,f,doorSide(id,x,y,z),sky,g,l,null,null,ftop);continue;}
       quad(buf,x,y,z,f,d.tt[f.k],sky,g,l,null,null,ftop);}}
   const ch=chunks[cx*NC+cz];
   for(const k of['o','t'])if(ch[k]){scene.remove(ch[k]);ch[k].geometry.dispose();ch[k]=null;}
