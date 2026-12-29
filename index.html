@@ -1633,7 +1633,14 @@ function openHelp(){openPanel('How to play',body=>{body.innerHTML=`<div class="k
   const ls=body.querySelector('#lookSp'),drawLs=()=>{ls.innerHTML=[['Slow',.6],['Normal',1],['Fast',1.5]].map(([n,v])=>`<button class="btn${(S.look||1)===v?' gold':''}" data-v="${v}" style="padding:4px 12px;margin-right:6px">${n}</button>`).join('')+' How fast you turn and look';ls.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.look=+b.dataset.v;persist();drawLs();});};drawLs();
   const v=document.createElement('p');v.className='sub';v.style.marginTop='14px';v.textContent='Aura Isles '+VERSION;body.appendChild(v);});}
 $('bBag').onclick=openBag;$('bCraft').onclick=openCraft;$('bShop').onclick=openShop;$('bWorlds').onclick=openWorlds;$('bHelp').onclick=openHelp;$('bTell').onclick=openTell;$('ver').textContent='Aura Isles '+VERSION;$('bTorch').onclick=toggleTorch;$('bHome').onclick=goHome;$('bGuide').onclick=()=>{startGuide();toast('Guide started from step 1');};$('mapBox').onclick=()=>{$('mapBox').classList.toggle('small');};
-function syncSound(){$('bSound').textContent=S.muted?'Sound off':'Sound on';}$('bSound').onclick=()=>{S.muted=!S.muted;syncSound();if(!S.muted)snd('pop');};syncSound();
+// Background music (owner, 29 Dec): one quiet tune on a loop. It follows the Sound button (nothing new is saved),
+// starts with the tap that opens an isle (browsers only allow sound after a tap), and stops while the page is hidden.
+let MUS=null,musWant=false;
+function music(){try{const on=musWant&&!S.muted&&!document.hidden;
+  if(on&&!MUS){if(typeof Audio==='undefined')return;MUS=new Audio('music/aura-isles-theme.mp3');MUS.loop=true;MUS.volume=.25;MUS.preload='auto';}
+  if(!MUS)return;if(on){if(MUS.paused){const r=MUS.play();if(r&&r.catch)r.catch(()=>{});}}else if(!MUS.paused)MUS.pause();}catch(e){}}
+document.addEventListener('pointerdown',()=>{if(musWant&&MUS&&MUS.paused)music();},true);// try again on the next tap if the browser said no
+function syncSound(){$('bSound').textContent=S.muted?'Sound off':'Sound on';music();}$('bSound').onclick=()=>{S.muted=!S.muted;syncSound();if(!S.muted)snd('pop');};syncSound();
 
 // ================= sound
 let AC=null,NBUF=null;
@@ -1692,14 +1699,14 @@ const pick$=$('worldPick');
 for(const k in WORLDS){const w=WORLDS[k];const b=document.createElement('button');b.className='wcard';b.id='world-'+k;
   const sky=`rgb(${w.day.map(v=>Math.round(v*255)).join(",")})`;b.innerHTML=`<svg class="strata" viewBox="0 0 220 86" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="86" fill="${sky}"/><ellipse cx="40" cy="74" rx="60" ry="14" fill="#fff" opacity=".7"/><ellipse cx="185" cy="78" rx="55" ry="12" fill="#fff" opacity=".6"/><path d="M62 38 Q110 26 158 38 L150 46 L128 66 L110 80 L92 66 L70 46 Z" fill="${w.strata[2]}" stroke="#1d1430" stroke-width="2.5" stroke-linejoin="round"/><path d="M62 38 Q110 26 158 38 L156 46 Q110 40 64 46 Z" fill="${w.strata[1]}" stroke="#1d1430" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 38 Q110 22 160 38 Q110 34 60 38 Z" fill="${w.strata[0]}" stroke="#1d1430" stroke-width="2.5" stroke-linejoin="round"/><circle cx="96" cy="26" r="8" fill="${w.strata[3]}" stroke="#1d1430" stroke-width="2"/><rect x="94.5" y="32" width="3" height="6" fill="#1d1430"/><circle cx="128" cy="24" r="6" fill="#ffd23f" stroke="#1d1430" stroke-width="2"/></svg><div class="wt"><h3>${w.name}</h3><p>${w.blurb}</p><span class="go">${k===S.world&&S.worlds[k]?'Keep building':'Play'} →</span></div>`;
   b.onclick=()=>start(k);pick$.appendChild(b);}
-function start(k){snd('');pick$.hidden=true;$('loading').hidden=false;setTimeout(()=>{loadWorld(k);$('title').hidden=true;$('hud').hidden=false;$('cross').hidden=false;$('touch').hidden=!isTouch;running=true;renderHotbar();updateHUD();updateHint();
+function start(k){snd('');musWant=true;music();pick$.hidden=true;$('loading').hidden=false;setTimeout(()=>{loadWorld(k);$('title').hidden=true;$('hud').hidden=false;$('cross').hidden=false;$('touch').hidden=!isTouch;running=true;renderHotbar();updateHUD();updateHint();
   pop(WORLDS[k].name.toUpperCase(),'The yellow beam marks your home');
   if(S.tut&&S.tut.on){tut=S.tut;if(!tut.v2){tut.v2=true;if(tut.step>=9)tut.step++;}if(!tut.v3){tut.v3=true;tut.step=Math.max(0,EVK.indexOf(EVK_OLD[tut.step]));if(tut.step>=CORE_N)tut.more=true;}stepEnter();renderQuest(true);}else if(!S.tutDone)setTimeout(startGuide,600);else setTimeout(()=>toast(isTouch?'Tip: tap Guide to replay the quick guide':'Tip: press G to replay the quick guide, H for help'),2200);},50);}
 
 // ================= resize & loop
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const d=Math.min(window.devicePixelRatio||1,1.5);fx.width=w*d|0;fx.height=h*d|0;fx._dpr=d;fxDirty=true;}
 window.addEventListener('resize',resize);resize();
-document.addEventListener('visibilitychange',()=>{const now=performance.now();if(document.hidden){BRK.hid=now;if(running)persist();saveDay();return;}
+document.addEventListener('visibilitychange',()=>{const now=performance.now();music();if(document.hidden){BRK.hid=now;if(running)persist();saveDay();return;}
   if(BRK.hid&&now-BRK.hid>=BRK_AWAY){BRK.play=BRK.wait=0;BRK.left=0;}BRK.hid=0;});// 5 minutes away counts as a break
 let lastT=performance.now(),bob=0,qLiveT=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;

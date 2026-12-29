@@ -3,3 +3,4 @@ Object.assign(window.__t,{startTips,openTips,openTell,sendFeedback,CORE_N,TUT,EV
 Object.assign(window.__t,{BRK,closePanel,addMob,isPet,MYSTERY:B.MYSTERY});Object.defineProperty(window.__t,'paused',{get:()=>paused});
 Object.assign(window.__t,{PLAY,DAY_KEY,showWrap,BAG_ORDER,DEF,persist});
 Object.assign(window.__t,{toast,selectSlot,keyTxt});
+Object.assign(window.__t,{music});Object.defineProperty(window.__t,'MUS',{get:()=>MUS});

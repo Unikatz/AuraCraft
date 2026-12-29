@@ -2,7 +2,8 @@
 
 ## On preview (not live yet)
 
-Nothing yet.
+- Background music: a gentle, playful tune plays quietly on a loop once you open an isle. The Sound button turns it off and on with the other sounds (nothing new is saved), and it stops while the game is in the background. (Owner, 29 Dec, in chat)
+- Tests: new `tests/dec-29.js` (22 checks, touch and computer). `tests/hook.js` also exposes `music` and `MUS` to the tests.
 
 ## 22 Dec 2026: build 2026.12.22
 
