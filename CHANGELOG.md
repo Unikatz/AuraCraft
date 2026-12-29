@@ -3,7 +3,9 @@
 ## On preview (not live yet)
 
 - Background music: a gentle, playful tune plays quietly on a loop once you open an isle. The Sound button turns it off and on with the other sounds (nothing new is saved), and it stops while the game is in the background. (Owner, 29 Dec, in chat)
-- Tests: new `tests/dec-29.js` (22 checks, touch and computer). `tests/hook.js` also exposes `music` and `MUS` to the tests.
+- Short upright phones, more sizes: the 22 Dec layout (smaller map, tighter top, 44 px touch buttons) now also applies on touch screens held upright up to 430 px wide and 600 px high, up to 351 px wide and 636 px high, and up to 338 px wide and 664 px high. On those screens Help, Tell us and Sound (and on some sizes Isles, Torch, Guide and Go home) were under the touch buttons; now every menu button can be tapped. Sizes where every button already worked look exactly as before. Not fixed: on 320 px wide phones the guide card still cuts the 5 house-step titles, as before. Checked in phone emulation only, not on a real phone. (Approver, 25 Dec; dev review, follow-up to the owner-passed Shop note)
+- The version label is 2026.12.29. (Owner, 14 Dec)
+- Tests: new `tests/dec-29.js` (28 checks, touch and computer: the music, the version label, and that the widened phone rule covers every blocked size and leaves the sizes that work alone). `tests/hook.js` also exposes `music` and `MUS` to the tests, and skips them for older builds (otherwise `tests/phone-layout.js` could not compare with the live game). `tests/dec-22.js` now expects the widened rule (same strictness) and any build-date label from 2026.12.22 on. `tests/phone-layout.js` (run by hand, needs Playwright) checks the 6 new upright sizes, names "Tell us" as its own check, reports 320 x 621, and compares 17 unchanged sizes with the live game.
 
 ## 22 Dec 2026: build 2026.12.22
 

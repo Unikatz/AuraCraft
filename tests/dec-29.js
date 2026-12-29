@@ -1,5 +1,6 @@
-// Checks for the background music (owner, 29 Dec): one quiet looping tune that follows the Sound button, starts with the
-// tap that opens an isle, stops while the page is hidden, and saves nothing new. Runs the game as a touch screen and as a computer.
+// Checks for build 2026.12.29: the background music (owner, 29 Dec): one quiet looping tune that follows the Sound button, starts with the
+// tap that opens an isle, stops while the page is hidden, and saves nothing new; the version label; the widened short upright phone rule
+// (Approver, 25 Dec; the layout itself is checked in a real browser by tests/phone-layout.js). Runs the game as a touch screen and as a computer.
 const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
 const MODE=process.argv[2];
 if(!MODE){let code=0;for(const m of ['touch','mouse']){const r=spawnSync(process.execPath,[__filename,m],{encoding:'utf8',timeout:170000});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');if(r.status!==0)code=1;}process.exit(code);}
@@ -51,3 +52,13 @@ a.paused=true;listeners.doc.pointerdown({});ok(!a.paused,'the next tap tries aga
 t.S.muted=true;t.music();ok(a.paused,'muted: no music');t.S.muted=false;t.music();
 // 7) nothing new saved
 ok(JSON.stringify(Object.keys(t.S).sort())===before,'no new saved setting (it uses the existing Sound on/off)');
+// 8) build 2026.12.29: the version label is today's build date
+ok(t.VERSION==='2026.12.29'&&String(elx('ver').textContent)==='Aura Isles 2026.12.29','version label is 2026.12.29');
+// 9) the short upright phone rule, widened (Approver, 25 Dec): covers the blocked sizes, leaves the sizes that work alone
+{const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');const m=html.match(/@media ([^{]*orientation:portrait[^{]*)\{/);
+  const cl=m?m[1].split(',').map(c=>({w:+(c.match(/max-width:(\d+)px/)||[])[1],h:+(c.match(/max-height:(\d+)px/)||[])[1],ok:/\(pointer:coarse\) and \(orientation:portrait\)/.test(c)})):[];
+  const hits=(w,h)=>cl.some(c=>c.ok&&w<=c.w&&h<=c.h);
+  const need=[[393,580],[412,560],[412,600],[414,600],[430,600],[320,621],[320,640],[320,664],[338,664],[351,636],[360,560],[375,553],[390,580],[320,568]];
+  const keep=[[431,600],[412,601],[430,620],[351,637],[339,664],[340,640],[320,665],[390,664],[360,640],[412,915],[430,932]];
+  ok(cl.length===3&&need.every(([w,h])=>hits(w,h)),'rule covers every blocked size: '+need.filter(([w,h])=>!hits(w,h)).map(z=>z.join(' x ')).join(', '));
+  ok(keep.every(([w,h])=>!hits(w,h)),'rule leaves the sizes where every button already works: '+keep.filter(([w,h])=>hits(w,h)).map(z=>z.join(' x ')).join(', '));}

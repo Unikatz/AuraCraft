@@ -17,13 +17,16 @@ const FONTS=find('FONTSOURCE','@fontsource'),THREE=find('THREE_JS','three/build/
 const FONT_CSS=FONTS&&[['dela-gothic-one','400.css'],['m-plus-rounded-1c','500.css'],['m-plus-rounded-1c','700.css'],['m-plus-rounded-1c','800.css']].map(([p,f])=>{
   try{return fs.readFileSync(path.join(FONTS,p,f),'utf8').replace(/url\(\.\/files\//g,`url(https://fonts.gstatic.com/local/${p}/`);}catch(e){return '';}}).join('\n');
 const REQUIRED={'iPhone 13 upright':[390,664],'360 x 640':[360,640],'iPhone 13 sideways':[750,342],'iPhone SE sideways':[568,320],'Pixel 7 sideways':[863,360],
-  'upright 320 x 568':[320,568],'upright 360 x 560':[360,560],'upright 375 x 553':[375,553],'upright 390 x 580':[390,580]};
+  'upright 320 x 568':[320,568],'upright 360 x 560':[360,560],'upright 375 x 553':[375,553],'upright 390 x 580':[390,580],
+  // 29 Dec: the sizes the widened rule covers (Approver, 25 Dec)
+  'upright 393 x 580':[393,580],'upright 412 x 560':[412,560],'upright 412 x 600':[412,600],'upright 430 x 600':[430,600],'upright 320 x 640':[320,640],'upright 320 x 664':[320,664]};
 // ONLY=320x568,390x580 runs just the main checks at those sizes (for quick tries while building)
 const ONLY=process.env.ONLY;if(ONLY){for(const k in REQUIRED)delete REQUIRED[k];for(const z of ONLY.split(','))REQUIRED['only '+z]=z.split('x').map(Number);}
 const KNOWN={'very short sideways 568 x 270':[568,270]};
-const REPORT={'upright 320 x 480':[320,480]};
+const REPORT={'upright 320 x 480':[320,480],'upright 320 x 621':[320,621]};
 // sizes where every menu button already worked in the live game: must look exactly the same (touch, unless said otherwise)
-const SAME=[[390,664],[360,640],[360,601],[360,620],[375,601],[375,620],[390,601],[390,620],[412,580],[412,915],[768,1024],[750,342],[1280,800,'computer']];
+// (29 Dec: 412 x 580 left this list, it was blocked and is now inside the widened rule; added the sizes just outside the new rule)
+const SAME=[[390,664],[360,640],[360,601],[360,620],[375,601],[375,620],[390,601],[390,620],[412,601],[430,620],[351,640],[339,664],[412,915],[430,932],[768,1024],[750,342],[1280,800,'computer']];
 const HOOK=fs.readFileSync(path.join(__dirname,'hook.js'),'utf8')+'window.__q=(k,more,plan)=>{if(k<0){const s=-k-1;tut.more=false;tut.step=5;build={kind:plan?"plan":"house",stage:s,ox:30,oz:30,base:20};}else{build=null;tut.more=more;tut.step=k;if(k===15)tut.site.tre={x:30,y:20,z:30};}renderQuest(false);$("quest").style.animation="none";};window.__joy=()=>({joyX,joyY,joyId,touchJump});\n';
 const hook=h=>h.replace(/\}\)\(\);\n<\/script>/,m=>HOOK+m);
 const html=hook(fs.readFileSync(process.env.GAME||path.join(__dirname,'..','index.html'),'utf8'));
@@ -59,6 +62,9 @@ const shape=()=>[...document.querySelectorAll('#hud *, #touch, #touch *')].filte
     let bad=[];for(let k=-5;k<20;k++){await p.evaluate(k=>__q(k,k>=8),k);bad.push(...await p.evaluate(look));}
     for(let k=-5;k<0;k++){await p.evaluate(k=>__q(k,false,true),k);bad.push(...await p.evaluate(look));}
     res(!bad.length,n+': card and menu clear at all 20 steps, 5 house parts and 5 blueprint parts '+[...new Set(bad)].join('; '));
+    // 25 Dec condition: "Tell us" can be tapped, named on its own (guide on at step 3, and with the guide hidden)
+    {await p.evaluate(()=>__q(2));const tl=[await p.evaluate(()=>{const b=document.querySelector('#bTell'),r=b.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return(t===b||b.contains(t))&&r.top>=0&&r.bottom<=innerHeight;})];
+      res(tl.every(Boolean),n+': "Tell us" can be tapped with the guide on');}
     await p.evaluate(()=>{__q(2);document.querySelector('#bSound').click();});bad=await p.evaluate(look);await tap('#qHide');bad.push(...await p.evaluate(look));res(!bad.length&&await p.evaluate(()=>document.querySelector('#quest').classList.contains('min')),n+': Hide works, menu clear when hidden, also with "Sound off" '+bad.join('; '));await tap('#qHide');
     const snap=()=>p.evaluate(()=>{let h=0;const v=__t.vox;for(let i=0;i<v.length;i++)h=(h*31+v[i])|0;return[h,__t.S.slot,document.querySelector('#panel').hidden,document.querySelector('#toast').textContent,__t.S.tut.step].join();});
     await p.evaluate(()=>__q(5));bad=[];const after=[];for(const [s,i] of [['[data-act=break]',0],['[data-act=place]',0],['[data-act=use]',0],['[data-act=bag]',0],['#bShop',0],['.slot',3],['#game',0]]){const a=await snap();await tap('#qTitle');const open=await p.evaluate(()=>document.querySelector('#quest').classList.contains('cx')&&document.querySelector('#qText').offsetHeight>0);await tap(s,i);

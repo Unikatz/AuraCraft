@@ -163,9 +163,10 @@ button:focus-visible{outline:3px solid var(--aura);outline-offset:2px}
   #menu button{padding:5px 8px;font-size:12px}#menu kbd{display:none}
   #tbtns{grid-template-columns:repeat(3,52px)}
 }
-/* short upright phones (approved 18 Dec): smaller map, tighter spacing at the top, shorter touch buttons, so no menu button lies under the
-   touch buttons. Only the sizes where buttons were blocked: up to 390 px wide and 600 px high, or up to 351 px wide and 620 px high */
-@media (pointer:coarse) and (orientation:portrait) and (max-width:390px) and (max-height:600px),(pointer:coarse) and (orientation:portrait) and (max-width:351px) and (max-height:620px){
+/* short upright phones (approved 18 Dec, widened 25 Dec): smaller map, tighter spacing at the top, shorter touch buttons, so no menu button
+   lies under the touch buttons. Only the sizes where buttons were blocked (measured with the real fonts): up to 430 px wide and 600 px high,
+   up to 351 px wide and 636 px high, or up to 338 px wide and 664 px high */
+@media (pointer:coarse) and (orientation:portrait) and (max-width:430px) and (max-height:600px),(pointer:coarse) and (orientation:portrait) and (max-width:351px) and (max-height:636px),(pointer:coarse) and (orientation:portrait) and (max-width:338px) and (max-height:664px){
   .hud{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}#topbar,.leftcol{gap:5px}.left{gap:5px}.chip{padding:3px 7px;gap:6px}#hearts{gap:4px}
   #map{width:74px;height:74px}#mapBox{gap:3px;padding:5px}
   #menu{gap:5px}#menu button{padding:5px 5px}#ver{width:64px!important;line-height:1.2}
@@ -1600,7 +1601,7 @@ function openShop(){openPanel('Shop',body=>{const draw=()=>{const d=S.inv[B.DIAM
 function openWorlds(){openPanel('Isles',body=>{body.innerHTML='<p class="sub">Fly to another set of isles. Your builds on each are saved.</p>';
   for(const k in WORLDS){const w=WORLDS[k];const row=document.createElement('div');row.className='row';row.innerHTML=`<div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(${w.strata.join(',')})"></div><div class="grow">${w.name}${k===curType?' (you are here)':''}<small>${w.blurb}</small></div>`;
     const b=document.createElement('button');b.className='btn gold';b.textContent=k===curType?'Here':'Go';b.disabled=k===curType;b.onclick=()=>{closePanel();toast(`Going to ${w.name}…`);setTimeout(()=>{loadWorld(k);persist();pop(w.name.toUpperCase(),'Welcome!');tutEv('world');},40);};row.appendChild(b);body.appendChild(row);}});}
-const VERSION='2026.12.22',FB_URL='https://refinery-five.vercel.app/api/feedback';
+const VERSION='2026.12.29',FB_URL='https://refinery-five.vercel.app/api/feedback';
 const FB={praise:{label:'I love it',q:'What do you love?',r:['Building','My pet','The isles','The animals and Isle Folk','Everything!']},
   confusing:{label:'Something is hard',q:'What is hard?',r:['Turning and looking','Placing or breaking blocks','Doors or furniture','I got lost','I don\'t know what to do next','The guide is too long']},
   bug:{label:'Bug',q:'What went wrong?',r:['I got stuck','A block won\'t place','My pet got in the way','Something looks wrong','The game froze or went slow','My world didn\'t save']}};
